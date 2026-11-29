@@ -4040,8 +4040,13 @@ let mobTrn = { cursos:[], insc:[], ok:false, quando:0, erro:'' }, mobTrnFiltro =
 async function mobTrnCarregar(forcar){
   if(!forcar && mobTrn.ok && Date.now() - mobTrn.quando < 60000) return;
   try{
-    const cursos = await epiBuscarTudo('sst_cursos', '*');
-    const insc = await epiBuscarTudo('sst_inscricoes', '*');
+    let cursos = null, insc = null, erroRpc = '';
+    const r = await supabaseClient.rpc('sst_lider_treinamentos');           /* lê para líder e SST (supabase_lider_treinamentos.sql) */
+    if(!r.error && r.data){ cursos = r.data.cursos || []; insc = r.data.inscricoes || []; } else erroRpc = (r.error && r.error.message) || '';
+    if(!insc){                                                                /* plano B: leitura direta (só funciona para administrador) */
+      try{ cursos = await epiBuscarTudo('sst_cursos', '*'); insc = await epiBuscarTudo('sst_inscricoes', '*'); }
+      catch(e){ throw new Error(erroRpc || (e && e.message) || 'sem permissão'); }
+    }
     mobTrn = { cursos, insc, ok:true, quando:Date.now(), erro:'' };
   }catch(e){ mobTrn = { cursos:[], insc:[], ok:false, quando:0, erro:(e && e.message) || String(e) }; }
 }
@@ -4061,7 +4066,7 @@ function mobTrnLinha(x){
   const [t, k] = MOB_TRN[x.st] || MOB_TRN.PENDENTE;
   return `<button class="mb-card" onclick="mobOrigem='trein';mobAbrirFicha('${x.c.id}')"><span class="mb-av">${mobE(iniciais(x.c.nome))}</span>
     <span class="mb-info"><b>${mobE(x.c.nome)}</b><small>${mobE(x.c.local || '-')}${x.c.funcao ? ' · ' + mobE(x.c.funcao) : ''}</small>
-    <span class="mb-pills"><span class="mb-pill ${k}">${t}</span>${x.r.nota_final != null ? `<span class="mb-pill n">Nota ${mobE(x.r.nota_final)}%</span>` : ''}${x.r.data_limite && x.st !== 'CONCLUIDO' ? `<span class="mb-pill n">Prazo ${mobDataBR(x.r.data_limite)}</span>` : ''}</span></span>${MOB_SVG.seta}</button>`;
+    <span class="mb-pills"><span class="mb-pill ${k}">${t}${x.st === 'EM_ANDAMENTO' && x.r.percentual ? ' · ' + Math.round(x.r.percentual) + '%' : ''}</span>${x.r.nota_final != null ? `<span class="mb-pill n">Nota ${mobE(x.r.nota_final)}%</span>` : ''}${x.r.data_limite && x.st !== 'CONCLUIDO' ? `<span class="mb-pill n">Prazo ${mobDataBR(x.r.data_limite)}</span>` : ''}</span></span>${MOB_SVG.seta}</button>`;
 }
 async function mobRenderTrein(app){
   app.innerHTML = `<div class="mb-top"><div><div class="mb-eyebrow">GESTÃO DE SEGURANÇA DO TRABALHO</div><h1>Treinamentos</h1></div><div class="mb-sub">Acompanhamento do seu time</div>${mobSelLocal()}</div><div class="mb-body"><div class="mb-vazio">Carregando...</div></div>`;
