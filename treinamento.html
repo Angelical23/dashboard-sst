@@ -297,6 +297,15 @@ $('btnImprimir').onclick = () => window.print();
 (function(){
   if(TOKEN.length < 20){ erroGeral('Link inválido. Abra o link completo que você recebeu no WhatsApp.'); return; }
   ver('vCpf', 1);
+  /* vindo do Portal do Colaborador: já entra com o CPF validado e mostra "Voltar ao portal" */
+  let auto = null, volta = '';
+  try{ auto = JSON.parse(sessionStorage.getItem('trn_auto') || 'null'); volta = sessionStorage.getItem('portal_volta') || ''; sessionStorage.removeItem('trn_auto'); }catch(e){}
+  if(volta){
+    const a = document.createElement('a'); a.href = volta; a.textContent = '← Voltar ao portal';
+    a.style.cssText = 'color:#fff;font-weight:700;text-decoration:underline;margin-left:12px;font-size:13px';
+    document.querySelector('header').appendChild(a);
+  }
+  if(auto && auto.t === TOKEN && /^\d{3}$/.test(auto.cpf3 || '')){ $('cpf3').value = auto.cpf3; $('btnCpf').click(); }
 })();
 </script>
 </body>
