@@ -1249,6 +1249,7 @@
           <button class="btn" id="waBtnAtualizar" type="button">🔄 Atualizar</button>
           <button class="btn" id="waBtnImportar" type="button">📥 Importar WhatsApps</button>
           <button class="btn" id="waBtnMsg" type="button">✏️ Editar mensagem</button>
+          <button class="btn" id="waBtnPortal" type="button" onclick="ptAbrir()">🔗 Portal do colaborador</button>
         </div>
       </div>
       <div id="waAviso"></div>
@@ -1799,6 +1800,19 @@ window.sstTrainingTab=function(tab){
     <p style="font-size:12px;color:#71808d;margin:0 0 8px;">Cada link vale 72 horas e só funciona com os 3 últimos dígitos do CPF. Um link novo cancela o anterior.</p>
     <div id="convLista" style="max-height:55vh;overflow:auto;"></div>
     <div class="modal-actions"><button type="button" class="btn" id="convFechar">Fechar</button></div>
+  </div>
+</div>
+
+
+<!-- MODAL PORTAL DO COLABORADOR -->
+<div class="modal-overlay" id="modalPortal">
+  <div class="modal" style="max-width:860px;">
+    <h2>Portal do colaborador</h2>
+    <p style="font-size:12px;color:#71808d;margin:0 0 8px;">Cada colaborador tem <b>um link pessoal que não vence</b>. No 1º acesso ele confirma os 3 últimos dígitos do CPF e cria um PIN de 4 números. Depois de 5 erros o acesso é bloqueado até você zerar o PIN. <b>Gerar link novo</b> cancela o link antigo.</p>
+    <div class="search-input-wrap" style="margin-bottom:8px;"><input type="text" id="ptBusca" placeholder="Buscar por Nome ou CPF..."></div>
+    <div id="ptChips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>
+    <div id="ptLista" style="max-height:52vh;overflow:auto;"></div>
+    <div class="modal-actions"><button type="button" class="btn" onclick="fechar('modalPortal')">Fechar</button></div>
   </div>
 </div>
 
@@ -7878,6 +7892,118 @@ async function waEnviar(id){
 window.waEnviar = waEnviar;
 async function waEnviarDoCartao(id){ if(!waCarregadoUmaVez) await waCarregar(); if(!waCarregadoUmaVez){ toast('Não consegui carregar os números de WhatsApp. Abra o menu WhatsApp.', 6000); return; } waEnviar(id); }
 window.waEnviarDoCartao = waEnviarDoCartao;
+
+/* =========================================================
+   Portal do colaborador — painel do administrador
+   (link pessoal permanente, PIN, bloqueio; WhatsApp / copiar / zerar PIN / novo link)
+   ========================================================= */
+let ptSt = {}, ptFiltro = 'todos', ptLimite = 80, ptOcupado = false, ptOk = false, ptErro = '';
+const ptUrl = (tok)=>{ const u = new URL('portal.html', location.href); u.search = ''; u.hash = ''; u.searchParams.set('t', tok); return u.href; };
+async function ptCarregar(){
+  try{
+    const { data, error } = await supabaseClient.rpc('sst_admin_portal_status');
+    if(error) throw error;
+    ptSt = {}; (data || []).forEach(r => { ptSt[String(r.colaborador_id)] = r; }); ptOk = true; ptErro = '';
+  }catch(e){ ptOk = false; ptErro = (e && e.message) || String(e); }
+}
+async function ptAbrir(){
+  if(!ehAdmin()){ toast('Somente administrador gerencia o Portal do colaborador.'); return; }
+  document.getElementById('ptBusca').value = ''; ptFiltro = 'todos'; ptLimite = 80;
+  document.getElementById('modalPortal').classList.add('open');
+  document.getElementById('ptLista').innerHTML = '<div class="empty-note">Carregando...</div>';
+  if(!waCarregadoUmaVez) await waCarregar();
+  await ptCarregar(); ptRender();
+}
+function ptSituacao(c){
+  const r = ptSt[String(c.id)];
+  if(!r) return ['sem', 'Sem link', 'cz'];
+  if(r.bloqueado) return ['bloq', 'Bloqueado', 'vm'];
+  if(!r.tem_pin) return ['aguard', 'Aguardando 1º acesso', 'am'];
+  return ['ativo', 'Ativo', 'ok'];
+}
+function ptRender(){
+  const el = document.getElementById('ptLista'); if(!el) return;
+  if(!ptOk){ el.innerHTML = `<div class="wa-aviso">Não foi possível carregar (${epiEsc(ptErro)}). Se for a primeira vez, rode o arquivo <b>supabase_portal_colaborador.sql</b> no Supabase (SQL Editor).</div>`; return; }
+  const termo = normalizarTexto(document.getElementById('ptBusca').value), termoNum = termo.replace(/\D/g, '');
+  const todos = waAtivos().map(c => ({ c, s: ptSituacao(c) }));
+  const conta = k => todos.filter(x => x.s[0] === k).length;
+  document.getElementById('ptChips').innerHTML = [['todos', 'Todos', todos.length], ['sem', 'Sem link', conta('sem')], ['aguard', 'Aguardando 1º acesso', conta('aguard')], ['ativo', 'Ativos', conta('ativo')], ['bloq', 'Bloqueados', conta('bloq')]]
+    .map(([k, t, n]) => `<button type="button" class="epi-chip${ptFiltro === k ? ' on' : ''}" onclick="ptFiltro='${k}';ptLimite=80;ptRender()">${t}<b>${n}</b></button>`).join('');
+  const lista = todos.filter(x => (ptFiltro === 'todos' || x.s[0] === ptFiltro) &&
+    (!termo || normalizarTexto(x.c.nome).includes(termo) || (termoNum && String(x.c.cpf || '').replace(/\D/g, '').includes(termoNum))));
+  if(!lista.length){ el.innerHTML = '<div class="empty-note">Nenhum colaborador neste filtro.</div>'; return; }
+  el.innerHTML = lista.slice(0, ptLimite).map(({ c, s }) => {
+    const id = String(c.id), r = ptSt[id], num = waNumeros[id];
+    const ult = r && r.ultimo_acesso ? `último acesso ${new Date(r.ultimo_acesso).toLocaleDateString('pt-BR')}` : '';
+    return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 4px;border-bottom:1px solid #e5ecf1;">
+      <div style="flex:1 1 210px;min-width:0;"><b style="font-size:13px;">${epiEsc(c.nome)}</b><div class="epi-sub" style="margin:0;">${epiEsc(c.local || '')}${ult ? ' · ' + ult : ''}</div></div>
+      <div style="flex:0 0 auto;"><span class="wa-tag ${s[2]}">${s[1]}</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:1 1 300px;">
+        <button class="btn btn-sm wa-go" type="button" title="${num ? 'Enviar o link pelo WhatsApp' : 'Sem WhatsApp cadastrado'}" onclick="ptEnviar('${id}')">💬 ${r ? 'Enviar' : 'Gerar e enviar'}</button>
+        <button class="btn btn-sm" type="button" onclick="ptCopiar('${id}')">📋 Copiar link</button>
+        ${r && (r.tem_pin || r.bloqueado) ? `<button class="btn btn-sm" type="button" onclick="ptZerar('${id}')">🔑 Zerar PIN</button>` : ''}
+        ${r ? `<button class="btn btn-sm" type="button" onclick="ptNovo('${id}')">♻ Novo link</button>` : ''}</div></div>`;
+  }).join('') + (lista.length > ptLimite ? `<div style="text-align:center;margin:10px;"><button class="btn" type="button" onclick="ptLimite+=80;ptRender()">Mostrar mais (${lista.length - ptLimite} restantes)</button></div>` : '');
+}
+async function ptLink(id, reemitir){
+  const { data, error } = await supabaseClient.rpc('sst_admin_portal_link', { p_colaborador_id: String(id), p_reemitir: !!reemitir });
+  if(error) throw error;
+  ptSt[String(id)] = Object.assign({}, ptSt[String(id)], { colaborador_id: id, tem_pin: !!data.tem_pin, bloqueado: !!data.bloqueado });
+  return ptUrl(data.token);
+}
+function ptMsg(c, url){
+  return `Olá, ${waPrimeiroNome(c)}! Este é o seu link pessoal do Portal do Colaborador (Segurança do Trabalho). Por ele você assina seus EPIs e faz seus treinamentos pelo celular:\n\n${url}\n\nNo primeiro acesso, digite os 3 últimos dígitos do seu CPF e crie um PIN de 4 números. Guarde este link e não compartilhe com ninguém.`;
+}
+async function ptEnviar(id){
+  if(ptOcupado) return; id = String(id);
+  const c = epiColab(id); if(!c) return;
+  const num = waNumeros[id];
+  if(!num){ if(typeof waEditarNumero === 'function') waEditarNumero(id); else toast('Cadastre o WhatsApp deste colaborador primeiro.'); return; }
+  ptOcupado = true;
+  const w = window.open('about:blank', 'wa_fila');
+  if(!w){ ptOcupado = false; toast('O navegador bloqueou a janela. Permita pop-ups para este site e tente de novo.', 7000); return; }
+  try{
+    const url = await ptLink(id, false);
+    w.location.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(ptMsg(c, url));
+    toast(`WhatsApp aberto para ${waPrimeiroNome(c)}. Toque em enviar lá.`, 3500);
+    auditar('portal_link_enviar', id, `${c.nome} — link do portal enviado por WhatsApp`);
+  }catch(err){ try{ w.close(); }catch(e){} toast('Não foi possível gerar o link: ' + ((err && err.message) || err) + ' (confira se o supabase_portal_colaborador.sql foi executado)', 8000); }
+  finally{ ptOcupado = false; ptRender(); }
+}
+async function ptCopiar(id){
+  if(ptOcupado) return; ptOcupado = true;
+  try{
+    const url = await ptLink(id, false);
+    try{ await navigator.clipboard.writeText(url); toast('Link copiado.'); }catch(e){ window.prompt('Copie o link:', url); }
+  }catch(err){ toast('Não foi possível gerar o link: ' + ((err && err.message) || err), 7000); }
+  finally{ ptOcupado = false; ptRender(); }
+}
+async function ptZerar(id){
+  const c = epiColab(id); if(!c || ptOcupado) return;
+  if(!confirm(`Zerar o PIN de ${c.nome}? Ele continua com o mesmo link e vai criar um novo PIN no próximo acesso (confirmando os 3 últimos dígitos do CPF).`)) return;
+  ptOcupado = true;
+  try{
+    const { error } = await supabaseClient.rpc('sst_admin_portal_resetar_pin', { p_colaborador_id: String(id) });
+    if(error) throw error;
+    auditar('portal_pin_zerar', String(id), c.nome + ' — PIN do portal zerado');
+    await ptCarregar(); toast('PIN zerado. Peça para ele abrir o link e criar um novo.');
+  }catch(err){ toast('Não foi possível zerar: ' + ((err && err.message) || err), 7000); }
+  finally{ ptOcupado = false; ptRender(); }
+}
+async function ptNovo(id){
+  const c = epiColab(id); if(!c || ptOcupado) return;
+  if(!confirm(`Gerar um link NOVO para ${c.nome}? O link antigo para de funcionar na hora (use se o link foi para a pessoa errada ou o celular foi perdido). O PIN dele é mantido.`)) return;
+  ptOcupado = true;
+  try{
+    const url = await ptLink(id, true);
+    auditar('portal_link_novo', String(id), c.nome + ' — novo link do portal');
+    try{ await navigator.clipboard.writeText(url); toast('Link novo gerado e copiado. Use 💬 Enviar para mandar pelo WhatsApp.', 5000); }catch(e){ toast('Link novo gerado. Use 💬 Enviar.', 4000); }
+  }catch(err){ toast('Não foi possível gerar: ' + ((err && err.message) || err), 7000); }
+  finally{ ptOcupado = false; ptRender(); }
+}
+document.addEventListener('DOMContentLoaded', ()=>{ const b = document.getElementById('ptBusca'); if(b) b.addEventListener('input', ptRender); });
+Object.assign(window, { ptAbrir, ptEnviar, ptCopiar, ptZerar, ptNovo, ptRender });
+
 
 function waProximo(){
   const x = waListaAtual.find(x => waNumeros[String(x.c.id)] && !waEnvios[String(x.c.id)]);
