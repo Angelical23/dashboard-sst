@@ -1812,7 +1812,7 @@ window.sstTrainingTab=function(tab){
     <div class="search-input-wrap" style="margin-bottom:8px;"><input type="text" id="ptBusca" placeholder="Buscar por Nome ou CPF..."></div>
     <div id="ptChips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>
     <div id="ptLista" style="max-height:52vh;overflow:auto;"></div>
-    <div class="modal-actions"><button type="button" class="btn" onclick="fechar('modalPortal')">Fechar</button></div>
+    <div class="modal-actions"><button type="button" class="btn" onclick="ptFechar()">Fechar</button></div>
   </div>
 </div>
 
@@ -8001,8 +8001,13 @@ async function ptNovo(id){
   }catch(err){ toast('Não foi possível gerar: ' + ((err && err.message) || err), 7000); }
   finally{ ptOcupado = false; ptRender(); }
 }
-document.addEventListener('DOMContentLoaded', ()=>{ const b = document.getElementById('ptBusca'); if(b) b.addEventListener('input', ptRender); });
-Object.assign(window, { ptAbrir, ptEnviar, ptCopiar, ptZerar, ptNovo, ptRender });
+function ptFechar(){ const m = document.getElementById('modalPortal'); if(m) m.classList.remove('open'); }
+document.addEventListener('DOMContentLoaded', ()=>{
+  const b = document.getElementById('ptBusca'); if(b) b.addEventListener('input', ptRender);
+  const m = document.getElementById('modalPortal'); if(m) m.addEventListener('mousedown', e => { if(e.target === m) ptFechar(); });   // clique fora fecha
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') ptFechar(); });
+});
+Object.assign(window, { ptFechar, ptAbrir, ptEnviar, ptCopiar, ptZerar, ptNovo, ptRender });
 
 
 function waProximo(){
