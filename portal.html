@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f2b3c">
+<title>Portal do Colaborador</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#0f2b3c;--teal:#17617b;--em:#059669;--bd:#dbe4ea;--mut:#64748b;--bg:#f1f5f9;--red:#dc2626;--amb:#d97706}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#cfd8e0;font-family:Inter,"Segoe UI",Arial,sans-serif;color:#0f172a}
+#app{max-width:430px;height:100dvh;margin:0 auto;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 30px #0003}
+header{background:#fff;border-bottom:1px solid var(--bd);min-height:60px;display:none;align-items:center;gap:6px;padding:env(safe-area-inset-top) 10px 0;flex:none}
+header.on{display:flex}
+.ham{width:44px;height:44px;border:0;background:none;border-radius:10px;font-size:22px;cursor:pointer}
+header .t{flex:1;text-align:center}header h1{font-size:15px;font-weight:800}header small{font-size:10.5px;color:var(--mut)}
+main{flex:1;overflow-y:auto;padding:14px 14px 30px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:11px}
+h2{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);margin:14px 2px 8px}
+p{font-size:13px;line-height:1.5;color:#475569;margin:6px 0}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}.nm{font-size:14px;font-weight:800}.sub{font-size:11.5px;color:var(--mut)}
+.pill{display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;margin:4px 4px 0 0}
+.ok{background:#dcfce7;color:#166534}.pe{background:#fef3c7;color:#92400e}.er{background:#fee2e2;color:#991b1b}.pr{background:#dbeafe;color:#1e40af}.gr{background:#e2e8f0;color:#475569}
+.btn{border:0;border-radius:11px;padding:13px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;background:var(--em);color:#fff;width:100%;margin-top:8px}
+.btn.o{background:#fff;color:var(--navy);border:1px solid var(--bd)}
+.btn:disabled{opacity:.45}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:11px;font:inherit;text-align:left;cursor:pointer}
+.kpi b{display:block;font-size:24px;margin:6px 0 2px}.kpi span{font-size:10.5px;color:var(--mut);font-weight:700}
+.kpi.r b{color:var(--red)}.kpi.a b{color:var(--amb)}.kpi.g b{color:var(--em)}
+.item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:9px;width:100%;text-align:left;font:inherit;cursor:pointer;color:inherit}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#e0f2fe;flex:none}
+.bar{height:8px;background:#e2e8f0;border-radius:8px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--em)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e2e8f0;padding:5px;border-radius:14px;margin-bottom:12px}
+.tabs button{border:0;border-radius:10px;padding:11px 6px;font:inherit;font-weight:800;font-size:12.5px;background:none;color:#475569;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px #0002}
+label{display:block;font-size:11px;font-weight:800;color:#475569;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.4px}
+input.t{width:100%;padding:13px;border:2px solid var(--bd);border-radius:12px;font:inherit;font-size:20px;text-align:center;letter-spacing:8px}
+input.t:focus{outline:none;border-color:var(--teal)}
+.aviso{background:#fff8e1;border:1px dashed #e0b84a;color:#7a5b00;font-size:11.5px;padding:9px 11px;border-radius:10px;margin-bottom:11px;line-height:1.45}
+.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:9px 11px;font-size:12.5px;margin-top:10px}
+.hero{background:var(--navy);color:#fff;padding:calc(26px + env(safe-area-inset-top)) 18px 38px;border-radius:0 0 26px 26px;margin:-14px -14px 0}
+.hero small{font-size:10px;letter-spacing:.9px;color:#4ade80;font-weight:800;text-transform:uppercase}
+.hero h1{font-size:21px;margin:6px 0}.hero p{color:#cbd5e1;font-size:12.5px}
+.lg{margin-top:-24px}
+#bk{position:absolute;inset:0;background:#0f172a99;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+#dr{position:absolute;top:0;bottom:0;left:0;width:84%;max-width:330px;background:#fff;z-index:30;transform:translateX(-100%);transition:transform .28s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column}
+.open #bk{opacity:1;pointer-events:auto}.open #dr{transform:none}
+.dh{background:var(--navy);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 16px 16px}
+.dh small{font-size:10px;letter-spacing:.8px;color:#4ade80;font-weight:800;text-transform:uppercase}
+.me{background:#1b3a4f;border:1px solid #2c5068;border-radius:12px;padding:11px;display:flex;gap:10px;align-items:center;margin-top:12px}
+.av{width:40px;height:40px;border-radius:50%;background:#0f766e55;color:#6ee7b7;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none;border:1px solid #10b98166}
+.me b{font-size:13px}.me span{display:block;font-size:11px;color:#cbd5e1}
+nav{flex:1;padding:10px;overflow-y:auto}
+nav button{width:100%;min-height:48px;border:0;background:none;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 12px;font:inherit;font-size:14px;font-weight:700;color:#334155;cursor:pointer;margin-bottom:4px;text-align:left}
+nav button.on{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+nav .bd{margin-left:auto;background:#fee2e2;color:#b91c1c;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:800}
+nav .bd.g{background:#e2e8f0;color:#475569}
+.df{padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--bd)}
+#sh{position:absolute;inset:0;background:#0f172a99;display:none;align-items:flex-end;z-index:40}
+#sh.on{display:flex}
+#sh .box{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92%;overflow:auto}
+canvas{width:100%;height:170px;border:2px dashed #94a3b8;border-radius:12px;background:#fff;touch-action:none;display:block}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#065f46;color:#fff;font-size:12px;font-weight:700;padding:11px 16px;border-radius:12px;z-index:60;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+#toast.on{opacity:1}#toast.bad{background:#991b1b}
+.sel{font:10px/1.5 monospace;color:#475569;background:#f3f7f9;border:1px dashed #b8c6cf;padding:7px;border-radius:8px;word-break:break-all;margin-top:8px}
+.leg{font-size:10px;color:#7a5b00;background:#fff8e1;border-radius:6px;padding:1px 6px;font-weight:800;margin-left:4px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hd">
+    <button class="ham" onclick="dr(1)" aria-label="Abrir menu">☰</button>
+    <div class="t"><h1 id="tt">Início</h1><small id="ts">Portal do Colaborador</small></div>
+    <span style="width:44px"></span>
+  </header>
+  <main id="m"><div class="card"><p>Carregando...</p></div></main>
+  <div id="bk" onclick="dr(0)"></div>
+  <aside id="dr">
+    <div class="dh"><small>Portal do Colaborador</small>
+      <div class="me"><div class="av" id="dav">?</div><div><b id="dnome"></b><span id="dsub"></span></div></div>
+    </div>
+    <nav id="nv"></nav>
+    <div class="df"><button class="btn o" style="margin:0" onclick="sair()">↩ Sair</button></div>
+  </aside>
+  <div id="sh" onclick="if(event.target===this)fechaSh()"><div class="box" id="shb"></div></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://nnzqwkhwtphkijlgtwxm.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5uenF3a2h3dHBoa2lqbGd0d3htIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2NTc5NTgsImV4cCI6MjEwMjIzMzk1OH0.nYOD0jnxyyxBTptQRsFrwfQO8haD0-ejMcujQ6IOsQQ";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ persistSession:false, autoRefreshToken:false } });
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOKEN = new URLSearchParams(location.search).get('t') || '';
+const SKEY = 'portal_sessao_' + TOKEN.slice(0, 12);
+const dataBR = d => { const s = String(d || '').slice(0, 10).split('-'); return s.length === 3 ? `${s[2]}/${s[1]}/${s[0]}` : '—'; };
+const MENU = [['inicio','🏠','Início (minhas pendências)'],['epi','🦺','Meus EPIs'],['trein','🎓','Treinamentos'],['docs','🗂️','Documentos assinados']];
+
+let SESSAO = '', D = null, INFO = null, tela = 'inicio', tab = 'fazer', passo = 'cpf', cpf3 = '', erro = '', ocupado = false;
+
+async function rpc(nome, args){
+  const { data, error } = await sb.rpc(nome, args);
+  if(error) throw new Error(error.message || 'Falha de conexão.');
+  return data;
+}
+function toast(t, bad){ const e = $('toast'); e.textContent = t; e.classList.toggle('bad', !!bad); e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 2800); }
+function dr(o){ $('app').classList.toggle('open', !!o); }
+function head(t, s){ $('tt').textContent = t; $('ts').textContent = s || 'Portal do Colaborador'; }
+
+/* ---------- dados derivados ---------- */
+const epPend = () => (D.epis || []).filter(x => !x.assinado_em);
+const epOk   = () => (D.epis || []).filter(x => x.assinado_em);
+const cuPend = () => (D.cursos || []).filter(c => c.status !== 'CONCLUIDO');
+const cuOk   = () => (D.cursos || []).filter(c => c.status === 'CONCLUIDO');
+const rotuloEpi = x => `${x.descricao || 'Item'}${x.ca && x.ca !== 'N/A' ? ' — C.A. ' + x.ca : ''}${x.qtde ? ' (' + x.qtde + ')' : ''}`;
+const tipoNome = t => ({ E:'Entrega', S:'Substituição', D:'Devolução' }[t] || 'Entrega');
+
+function nav(){
+  $('nv').innerHTML = MENU.map(([k, i, t]) => `<button class="${tela === k ? 'on' : ''}" onclick="go('${k}')"><span>${i}</span>${t}` +
+    (k === 'inicio' ? `<span class="bd${epPend().length + cuPend().length ? '' : ' g'}">${epPend().length + cuPend().length}</span>` : '') +
+    (k === 'epi' && epPend().length ? `<span class="bd">${epPend().length}</span>` : '') +
+    (k === 'trein' && cuPend().length ? `<span class="bd">${cuPend().length}</span>` : '') + `</button>`).join('');
+}
+function go(t){ tela = t; dr(0); render(); }
+
+/* ---------- login ---------- */
+function loginTela(){
+  $('hd').classList.remove('on');
+  const m = $('m');
+  const hero = `<div class="hero"><small>Autoatendimento SST</small><h1>Portal do Colaborador</h1><p>Assine seus documentos e faça seus treinamentos pelo celular.</p></div>`;
+  const er = erro ? `<div class="err">${esc(erro)}</div>` : '';
+  let corpo = '';
+  if(passo === 'bloq'){
+    corpo = `<div class="card lg"><div class="nm">Acesso bloqueado</div><p>Por segurança, o acesso foi bloqueado depois de várias tentativas erradas. Procure a <b>Segurança do Trabalho</b> para liberar.</p></div>`;
+  } else if(passo === 'cpf'){
+    corpo = `<div class="card lg"><div class="nm">Olá, ${esc(INFO.nome || '')}! Você abriu o seu link pessoal.</div>
+      <p>Para confirmar que é você, digite os <b>3 últimos dígitos do seu CPF</b>.</p>
+      <label for="f">Últimos 3 dígitos do CPF</label>
+      <input class="t" id="f" maxlength="3" inputmode="numeric" autocomplete="off" placeholder="000">${er}
+      <button class="btn" id="bt" onclick="okCpf()">Continuar</button></div>`;
+  } else if(passo === 'criar'){
+    corpo = `<div class="card lg"><div class="nm">Crie seu PIN de acesso</div>
+      <p>Escolha <b>4 números</b> que só você saiba. Não use sua matrícula nem 1234. Você vai usá-lo nos próximos acessos.</p>
+      <label for="f">Novo PIN</label><input class="t" id="f" maxlength="4" inputmode="numeric" type="password" autocomplete="new-password" placeholder="••••">
+      <label for="f2">Repita o PIN</label><input class="t" id="f2" maxlength="4" inputmode="numeric" type="password" autocomplete="new-password" placeholder="••••">${er}
+      <button class="btn" id="bt" onclick="okCriar()">Salvar PIN e entrar</button></div>`;
+  } else {
+    corpo = `<div class="card lg"><div class="nm">Bem-vindo de volta, ${esc(INFO.nome || '')}!</div><p>Digite o seu PIN de 4 números.</p>
+      <label for="f">PIN</label><input class="t" id="f" maxlength="4" inputmode="numeric" type="password" autocomplete="current-password" placeholder="••••">${er}
+      <button class="btn" id="bt" onclick="okPin()">Entrar</button>
+      <p class="sub" style="text-align:center;margin-top:12px">Esqueceu o PIN? Peça à Segurança do Trabalho para zerar.</p></div>`;
+  }
+  m.innerHTML = hero + corpo + (passo === 'bloq' ? '' : `<div class="aviso">Após 5 tentativas erradas o acesso é bloqueado e a Segurança do Trabalho libera de novo.</div>`);
+  const f = $('f'); if(f){ f.focus(); f.addEventListener('keydown', e => { if(e.key === 'Enter'){ const b = $('bt'); if(b) b.click(); } }); }
+}
+function msgErro(r){
+  if(r.bloqueado){ passo = 'bloq'; erro = ''; return; }
+  erro = (r.erro || 'Não foi possível continuar.') + (r.restantes != null ? ` Restam ${r.restantes} tentativa(s).` : '');
+}
+async function okCpf(){
+  const v = $('f').value.replace(/\D/g, '');
+  if(v.length !== 3){ erro = 'Digite os 3 dígitos.'; return loginTela(); }
+  cpf3 = v; erro = ''; passo = 'criar'; loginTela();
+}
+async function okCriar(){
+  const a = $('f').value, b = $('f2').value;
+  if(!/^\d{4}$/.test(a)){ erro = 'O PIN precisa ter 4 números.'; return loginTela(); }
+  if(a !== b){ erro = 'Os dois PINs não são iguais.'; return loginTela(); }
+  if(ocupado) return; ocupado = true; $('bt').disabled = true;
+  try{
+    const r = await rpc('portal_criar_pin', { p_token: TOKEN, p_cpf3: cpf3, p_pin: a });
+    if(r.ok){ await entrar(r.sessao); return; }
+    if(r.cpf_errado){ passo = 'cpf'; cpf3 = ''; }
+    if(r.tem_pin){ passo = 'pin'; }
+    msgErro(r);
+  }catch(e){ erro = 'Não foi possível conectar: ' + e.message; }
+  finally{ ocupado = false; }
+  loginTela();
+}
+async function okPin(){
+  const v = $('f').value;
+  if(!/^\d{4}$/.test(v)){ erro = 'Digite os 4 números do PIN.'; return loginTela(); }
+  if(ocupado) return; ocupado = true; $('bt').disabled = true;
+  try{
+    const r = await rpc('portal_login', { p_token: TOKEN, p_pin: v });
+    if(r.ok){ await entrar(r.sessao); return; }
+    if(r.sem_pin) passo = 'cpf';
+    msgErro(r);
+  }catch(e){ erro = 'Não foi possível conectar: ' + e.message; }
+  finally{ ocupado = false; }
+  loginTela();
+}
+async function entrar(sessao){
+  SESSAO = sessao; try{ sessionStorage.setItem(SKEY, sessao); }catch(e){}
+  erro = '';
+  if(!(await carregar())){ return loginTela(); }
+  tela = 'inicio'; $('hd').classList.add('on'); toast('Acesso liberado'); render();
+}
+async function carregar(){
+  try{
+    const r = await rpc('portal_dados', { p_sessao: SESSAO });
+    if(!r.ok){ SESSAO = ''; try{ sessionStorage.removeItem(SKEY); }catch(e){} erro = r.erro || ''; passo = INFO && INFO.tem_pin ? 'pin' : 'cpf'; return false; }
+    D = r;
+    const nome = D.colaborador.nome || '';
+    $('dnome').textContent = nome;
+    $('dsub').textContent = [D.colaborador.funcao, D.colaborador.local].filter(Boolean).join(' · ');
+    $('dav').textContent = (nome.split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('') || '?').toUpperCase();
+    return true;
+  }catch(e){ erro = 'Não foi possível conectar: ' + e.message; return false; }
+}
+async function sair(){
+  dr(0);
+  try{ await rpc('portal_sair', { p_sessao: SESSAO }); }catch(e){}
+  SESSAO = ''; D = null; try{ sessionStorage.removeItem(SKEY); }catch(e){}
+  passo = 'pin'; erro = ''; loginTela();
+}
+
+/* ---------- telas ---------- */
+function cursoItem(c){
+  const concl = c.status === 'CONCLUIDO', p = Math.round(c.percentual || 0);
+  return `<button class="item" onclick="abrirTrein('${esc(c.inscricao_id)}')"><div class="ic">${concl ? '🏅' : '🎓'}</div><div class="grow">
+    <div class="nm">${esc(c.titulo)}</div>
+    <div class="sub">${c.duracao_minutos ? esc(c.duracao_minutos) + ' min' : ''}${c.data_limite && !concl ? ' · prazo ' + dataBR(c.data_limite) : ''}${concl ? 'Concluído em ' + dataBR(c.data_conclusao) + (c.nota_final != null ? ' · Nota ' + esc(c.nota_final) + '%' : '') : ''}</div>
+    ${concl ? '<span class="pill ok">Certificado emitido</span>' :
+      `<div class="bar"><i style="width:${p}%"></i></div><span class="pill ${c.status === 'REPROVADO' ? 'er' : 'pr'}">${c.status === 'REPROVADO' ? 'Refazer a prova' : (p > 0 ? 'Continuar de onde parou (' + p + '%)' : 'Começar')}</span>`}
+    </div><span>›</span></button>`;
+}
+function inicio(m){
+  head('Início', 'Minhas pendências');
+  const ep = epPend(), cu = cuPend();
+  m.innerHTML = `<div class="card"><div class="sub">Olá,</div><div class="nm" style="font-size:18px">${esc(D.colaborador.nome)}</div><div class="sub">Veja o que falta fazer.</div></div>
+  <div class="kpis">
+    <button class="kpi r" onclick="go('epi')"><span>Para assinar</span><b>${ep.length}</b></button>
+    <button class="kpi a" onclick="go('trein')"><span>Treinamentos</span><b>${cu.length}</b></button>
+    <button class="kpi g" onclick="go('docs')"><span>Assinados</span><b>${epOk().length + cuOk().length}</b></button></div>
+  ${cu.length ? '<h2>Treinamento para fazer</h2>' + cu.map(cursoItem).join('') : ''}
+  <h2>Documentos para assinar</h2>
+  ${ep.length ? `<button class="item" onclick="assinar()"><div class="ic">🦺</div><div class="grow"><div class="nm">Ficha de EPI — ${ep.length} ${ep.length === 1 ? 'item' : 'itens'}</div><span class="pill pe">Aguardando sua assinatura</span></div><span>›</span></button>` : '<div class="sub" style="padding:4px 2px">Nenhum documento pendente 🎉</div>'}`;
+}
+function linhaEpi(x){
+  const ok = !!x.assinado_em;
+  return `<div class="item" style="cursor:default"><div class="grow"><div class="nm">${esc(rotuloEpi(x))}${x.legado ? '<span class="leg">LEGADO</span>' : ''}</div>
+    <div class="sub">${tipoNome(x.tipo)} · ${x.legado && !ok ? 'recebido na admissão em ' : ''}${dataBR(x.data)}${ok ? ' · assinado em ' + dataBR(x.assinado_em) : ''}</div>
+    <span class="pill ${ok ? 'ok' : 'pe'}">${ok ? 'Assinado' : 'Aguardando sua assinatura'}</span></div></div>`;
+}
+function epi(m){
+  head('Meus EPIs', 'Recebimentos e assinaturas');
+  const ep = epPend();
+  m.innerHTML = (ep.length ? `<div class="aviso">Você tem <b>${ep.length}</b> ${ep.length === 1 ? 'item' : 'itens'} para confirmar o recebimento. A assinatura vale para todos de uma vez.</div>
+    <button class="btn" style="margin:0 0 12px" onclick="assinar()">✍️ Assinar meus EPIs pendentes</button>` : '') +
+    ((D.epis || []).map(linhaEpi).join('') || '<div class="sub">Nenhum EPI registrado.</div>');
+}
+function trein(m){
+  head('Treinamentos', 'Cursos e certificados');
+  m.innerHTML = `<div class="tabs"><button class="${tab === 'fazer' ? 'on' : ''}" onclick="tab='fazer';render()">Para fazer (${cuPend().length})</button>
+    <button class="${tab === 'cert' ? 'on' : ''}" onclick="tab='cert';render()">Meus certificados (${cuOk().length})</button></div>` +
+    ((tab === 'fazer' ? cuPend() : cuOk()).map(cursoItem).join('') || `<div class="sub">${tab === 'fazer' ? 'Nenhum treinamento pendente.' : 'Você ainda não tem certificados.'}</div>`);
+}
+function docs(m){
+  head('Documentos assinados', 'Histórico');
+  const L = epOk();
+  m.innerHTML = (L.map(x => `<button class="item" onclick="verSelo('${esc(x.id)}')"><div class="grow"><div class="nm">${esc(rotuloEpi(x))}${x.legado ? '<span class="leg">LEGADO</span>' : ''}</div>
+      <div class="sub">Assinado em ${dataBR(x.assinado_em)}</div><span class="pill ok">Assinado · selo SHA-256</span></div><span>›</span></button>`).join('') +
+    cuOk().map(c => `<button class="item" onclick="abrirTrein('${esc(c.inscricao_id)}')"><div class="grow"><div class="nm">Certificado — ${esc(c.titulo)}</div>
+      <div class="sub">${dataBR(c.data_conclusao)}${c.codigo ? ' · ' + esc(c.codigo) : ''}</div><span class="pill ok">Certificado emitido</span></div><span>›</span></button>`).join('')) ||
+    '<div class="sub">Você ainda não tem documentos assinados.</div>';
+}
+function render(){
+  if(!D) return loginTela();
+  $('hd').classList.add('on'); nav();
+  const m = $('m'); ({ inicio, epi, trein, docs }[tela] || inicio)(m); m.scrollTop = 0;
+}
+
+/* ---------- treinamentos ---------- */
+async function abrirTrein(id){
+  try{
+    toast('Abrindo treinamento...');
+    const r = await rpc('portal_treinamento_acesso', { p_sessao: SESSAO, p_inscricao_id: id });
+    if(!r.ok){ if(r.sessao_invalida){ await carregar(); return render(); } return toast(r.erro || 'Não foi possível abrir.', true); }
+    try{
+      sessionStorage.setItem('trn_auto', JSON.stringify({ t: r.token, cpf3: r.cpf3 }));
+      sessionStorage.setItem('portal_volta', location.href);
+    }catch(e){}
+    location.href = 'treinamento.html?t=' + encodeURIComponent(r.token);
+  }catch(e){ toast('Falha de conexão: ' + e.message, true); }
+}
+
+/* ---------- selo ---------- */
+function verSelo(id){
+  const x = (D.epis || []).find(e => String(e.id) === String(id)); if(!x) return;
+  $('shb').innerHTML = `<div class="nm" style="font-size:16px">${esc(rotuloEpi(x))}</div><p>${tipoNome(x.tipo)} · ${dataBR(x.data)}${x.legado ? ' · item legado (recebido na admissão)' : ''}</p>
+    <p>Assinado em <b>${dataBR(x.assinado_em)}</b>.</p><div class="sel"><b>Selo SHA-256</b><br>${esc(x.hash || 'não informado')}</div>
+    <button class="btn o" onclick="fechaSh()">Fechar</button>`;
+  $('sh').classList.add('on');
+}
+
+/* ---------- assinatura ---------- */
+function fechaSh(){ $('sh').classList.remove('on'); }
+let cv = null, cx = null, desenhou = false, desenhando = false;
+function assinar(){
+  const ep = epPend(); if(!ep.length) return toast('Nada pendente para assinar.');
+  $('shb').innerHTML = `<div class="nm" style="font-size:16px">Assinar ficha de EPI</div>
+    <p>Confira os itens e assine com o dedo no quadro abaixo.</p>
+    <div style="margin:8px 0;max-height:150px;overflow:auto;border:1px solid var(--bd);border-radius:10px;padding:8px 10px">${ep.map(x => `<div class="sub" style="color:#0f172a;padding:2px 0">• ${esc(rotuloEpi(x))}${x.legado ? ' <span class="leg">LEGADO</span>' : ''} <span style="color:var(--mut)">— ${x.legado ? 'recebido na admissão em ' : ''}${dataBR(x.data)}</span></div>`).join('')}</div>
+    <p style="font-size:11.5px">Declaro que recebi os itens acima, que fui orientado(a) sobre o uso correto e que me comprometo a usá-los e conservá-los.</p>
+    <canvas id="cv" width="760" height="340"></canvas>
+    <div class="row" style="margin-top:8px"><button class="btn o" style="margin:0" onclick="limpa()">Limpar</button><button class="btn" style="margin:0" id="btSg" onclick="confirmaAss()" disabled>Assinar e confirmar</button></div>
+    <button class="btn o" onclick="fechaSh()">Cancelar</button>`;
+  $('sh').classList.add('on');
+  cv = $('cv'); cx = cv.getContext('2d'); cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#0f172a'; desenhou = false;
+  const pt = e => { const r = cv.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return [(t.clientX - r.left) * cv.width / r.width, (t.clientY - r.top) * cv.height / r.height]; };
+  const ini = e => { e.preventDefault(); desenhando = true; const [x, y] = pt(e); cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + .1, y + .1); cx.stroke(); };
+  const mov = e => { if(!desenhando) return; e.preventDefault(); const [x, y] = pt(e); cx.lineTo(x, y); cx.stroke(); desenhou = true; $('btSg').disabled = false; };
+  const fim = () => { desenhando = false; };
+  cv.addEventListener('mousedown', ini); cv.addEventListener('mousemove', mov); window.addEventListener('mouseup', fim);
+  cv.addEventListener('touchstart', ini, { passive:false }); cv.addEventListener('touchmove', mov, { passive:false }); cv.addEventListener('touchend', fim);
+}
+function limpa(){ cx.clearRect(0, 0, cv.width, cv.height); desenhou = false; $('btSg').disabled = true; }
+async function confirmaAss(){
+  if(!desenhou || ocupado) return; ocupado = true; $('btSg').disabled = true; $('btSg').textContent = 'Enviando...';
+  try{
+    const img = cv.toDataURL('image/png');
+    const r = await rpc('portal_assinar_epi', { p_sessao: SESSAO, p_ids: null, p_img: img, p_disp: navigator.userAgent });
+    if(r.ok){ fechaSh(); await carregar(); render(); toast('✔ ' + r.itens + (r.itens === 1 ? ' item assinado' : ' itens assinados')); }
+    else if(r.sessao_invalida){ fechaSh(); await carregar(); render(); toast(r.erro, true); }
+    else { toast(r.erro || 'Não foi possível assinar.', true); $('btSg').disabled = false; $('btSg').textContent = 'Assinar e confirmar'; }
+  }catch(e){ toast('Falha de conexão: ' + e.message, true); $('btSg').disabled = false; $('btSg').textContent = 'Assinar e confirmar'; }
+  finally{ ocupado = false; }
+}
+
+/* ---------- início ---------- */
+(async function(){
+  const m = $('m');
+  if(TOKEN.length < 20){ m.innerHTML = '<div class="card"><div class="nm">Link inválido</div><p>Abra o link completo que você recebeu da Segurança do Trabalho.</p></div>'; return; }
+  try{
+    INFO = await rpc('portal_status', { p_token: TOKEN });
+    if(!INFO.ok){ m.innerHTML = `<div class="card"><div class="nm">Não foi possível abrir</div><div class="err">${esc(INFO.erro)}</div></div>`; return; }
+    if(INFO.bloqueado){ passo = 'bloq'; return loginTela(); }
+    let s = ''; try{ s = sessionStorage.getItem(SKEY) || ''; }catch(e){}
+    if(s){ SESSAO = s; if(await carregar()){ tela = 'inicio'; return render(); } }
+    passo = INFO.tem_pin ? 'pin' : 'cpf'; erro = ''; loginTela();
+  }catch(e){ m.innerHTML = `<div class="card"><div class="nm">Sem conexão</div><div class="err">${esc(e.message)}</div></div>`; }
+})();
+</script>
+</body>
+</html>
