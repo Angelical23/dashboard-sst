@@ -66,6 +66,12 @@
     main{max-width:none;padding:0;} .card{border:0;padding:0;margin:0;}
     .cert{margin:0;min-height:170mm;display:flex;flex-direction:column;justify-content:center;} .cert .n{font-size:30px;} .cert p{font-size:16px;}
   }
+
+.falta{background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.falta b{display:block;color:#92400e;font-size:15px;margin-bottom:2px}.falta span{font-size:13px;color:#78350f}
+.falta.ok{background:#ecfdf5;border-color:#10b981}.falta.ok b{color:#065f46}.falta.ok span{color:#065f46}
+#vTermo .tbtn{position:sticky;bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff 28%);padding:16px 0 4px;margin-top:10px}
+#btnTermoAssinar{font-size:16px;padding:16px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -127,7 +133,7 @@
 
   <section class="card hide" id="vAprovado">
     <div class="res nao-imprimir"><div class="big okc" id="rNotaOk"></div><h1>Aprovado!</h1>
-      <p class="muted">Treinamento concluído. Seu certificado está abaixo.</p></div>
+      <p class="muted">Treinamento concluído. Seu certificado está abaixo.</p><div class="falta ok" id="okTermo" style="text-align:left;margin-top:10px"></div></div>
     <div id="cert"></div>
     <button class="p nao-imprimir" id="btnImprimir">⬇ Baixar / imprimir certificado (PDF)</button>
     <p class="muted nao-imprimir" style="text-align:center">Na tela de impressão escolha "Salvar como PDF".</p>
@@ -314,6 +320,7 @@ function mostrarTermo(){
   const cu = INFO.curso, ch = cargaTxt(cu.carga_horaria_min), cont = linhasConteudo(cu.conteudo_programatico);
   clearInterval(tickTimer); clearInterval(sendTimer); tickTimer = sendTimer = null;
   $('termoCorpo').innerHTML = `
+    <div class="falta"><b>⚠ Falta 1 passo: assinar o termo</b><span>Você foi aprovado${INFO.nota_final != null ? ' com nota ' + Number(INFO.nota_final).toLocaleString('pt-BR') + '%' : ''}. Seu certificado só é liberado depois que você confirmar sua participação e tocar em <b style="display:inline;font-size:13px">Assinar Certificado</b> no fim desta página.</span></div>
     <div class="th">${cu.norma ? `<span class="tg">${esc(cu.norma)}</span>` : ''}<h1>${esc(cu.titulo)}</h1>
       <div class="dd"><div><small>Data de realização:</small><b>${dataBR(hojeISO())}</b></div>${ch ? `<div><small>Carga horária:</small><b>${esc(ch)}</b></div>` : ''}</div></div>
     <div class="tb"><div><b>Participante:</b> ${esc(INFO.colaborador)}</div>
@@ -694,6 +701,8 @@ function mostrarCertificado(nota){
     periodo: dataExtenso(c.data_conclusao), local: INFO.local || '—',
     assinadoEm: c.termo_aceito_em ? new Date(c.termo_aceito_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).replace(',', ' às') : '',
     codigo: c.codigo || '—', hash: c.hash || '—' });
+  $('okTermo').innerHTML = c.termo_aceito_em ? `<b>✔ Termo assinado em ${esc(new Date(c.termo_aceito_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).replace(',', ' às'))}</b><span>Certificado liberado, com código ${esc(c.codigo || '')}.</span>` : '';
+  $('okTermo').classList.toggle('hide', !c.termo_aceito_em);
   clearInterval(tickTimer); clearInterval(sendTimer); tickTimer = sendTimer = null;
   ver('vAprovado', 4);
   fitCert(); setTimeout(fitCert, 150);
