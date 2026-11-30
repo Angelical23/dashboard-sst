@@ -1467,6 +1467,7 @@
 <button class="quick-action" onclick="sstap_convites()"><span class="quick-icon">✉</span><span class="quick-copy"><b>Ver convites criados</b><small>Status e validade dos links</small></span><span class="quick-arrow">›</span></button>
 <button class="quick-action" onclick="sstap_exportCsv()"><span class="quick-icon">⇩</span><span class="quick-copy"><b>Exportar relatório CSV</b><small>Baixar inscrições filtradas</small></span><span class="quick-arrow">›</span></button>
 </section></div>
+<section class="panel" id="sstap_termoBox" style="display:none"><div class="panel-title"><h2>Aprovados aguardando assinatura do termo</h2><span id="sstap_termoCount"></span></div><div id="sstap_termoLista"></div></section>
 <section class="panel"><div class="panel-title"><h2 id="sstap_inscTitle">Inscrições</h2><span id="sstap_inscriptionCount">Aguardando consulta</span></div><div class="filters"><input id="sstap_search" oninput="sstap_filterRows()" placeholder="Buscar colaborador..."/><select id="sstap_status" onchange="sstap_filterRows()"><option value="">Todos os status</option><option>Pendente</option><option>Em andamento</option><option>Concluído</option><option>Reprovado</option></select><select id="sstap_unit" onchange="sstap_filterRows()"><option value="">Todas as unidades</option></select><button class="btn ghost" onclick="sstap_clearFilters()">Limpar filtros</button></div><div class="table-wrap"><table><thead><tr><th>Colaborador</th><th>Unidade</th><th>Status</th><th>Progresso</th><th>Nota</th><th>Prazo</th><th>Ações</th></tr></thead><tbody id="sstap_rows"></tbody></table></div></section>
 <section class="panel flow-panel"><div class="panel-title"><h2>Fluxo do treinamento online</h2><span>Etapas previstas</span></div><div class="training-flow">
 <div class="flow-step"><div class="flow-number">01</div><div class="flow-symbol">＋</div><div class="flow-label">Atribuição</div><h3>Selecionar curso</h3><p>Selecionar curso, unidade e colaboradores.</p></div>
@@ -1499,6 +1500,20 @@ function renderCursos(){
     const ativo=c.ativo!==false;
     return `<article class="catalog-item"><div class="course-icon">📚</div><div class="catalog-item-main"><div class="catalog-course-head"><h3>${esc(c.titulo||'Curso sem título')}</h3><span class="catalog-status ${ativo?'':'inactive'}">${ativo?'● Ativo':'● Desativado'}</span></div><p>${det.join(' · ')||'—'}</p><div class="catalog-actions"><button class="btn ghost" onclick="sstap_newCourse('${esc(c.id)}')">✎ Editar curso e perguntas</button></div></div></article>`;
   }).join('');
+}
+function sstap_termoRender(){
+  const box=document.getElementById('sstap_termoBox'); if(!box) return;
+  const hoje=Date.now();
+  const lista=insc.filter(r=>{
+    if(String(r.status||'').toUpperCase()!=='EM_ANDAMENTO'||r.nota_final==null||r.termo_aceito_em) return false;
+    const cu=cursos.find(x=>String(x.id)===String(r.curso_id)); return Number(r.nota_final)>=Number((cu&&cu.nota_minima)||70);
+  });
+  box.style.display=lista.length?'':'none';
+  document.getElementById('sstap_termoCount').textContent=lista.length+' pessoa(s)';
+  document.getElementById('sstap_termoLista').innerHTML=lista.length?`<div style="overflow:auto"><table class="tbl" style="width:100%"><thead><tr><th>Colaborador</th><th>Treinamento</th><th>Nota</th><th>Espera</th><th></th></tr></thead><tbody>${lista.map(r=>{
+    const c=colabDe(r), cu=cursos.find(x=>String(x.id)===String(r.curso_id));
+    const d=Math.floor((hoje-new Date(r.updated_at||r.data_inicio||r.data_atribuicao||hoje).getTime())/864e5);
+    return `<tr><td><b>${esc(c?c.nome:'Colaborador não localizado')}</b><small>${esc(unidadeDe(r)||'')}</small></td><td>${esc(cu?cu.titulo:'—')}</td><td>${esc(Number(r.nota_final).toLocaleString('pt-BR'))}%</td><td style="${d>=2?'color:#b91c1c;font-weight:700':''}">${d<=0?'hoje':d+' dia(s)'}</td><td style="white-space:nowrap"><button class="btn ghost" style="padding:5px 9px;font-size:11px" onclick="sstap_enviar('${esc(r.id)}','wa')">📲 Lembrar no WhatsApp</button></td></tr>`;}).join('')}</tbody></table></div>`:'';
 }
 function renderKpis(){
   const n={Pendente:0,'Em andamento':0,'Concluído':0,Reprovado:0};
@@ -1544,7 +1559,7 @@ async function sstap_load(force){
     cursos=await epiBuscarTudo('sst_cursos','*');
     insc=await epiBuscarTudo('sst_inscricoes','*');
     carregado=true;
-    renderCursos(); renderKpis(); renderUnidades(); sstap_filterRows();
+    renderCursos(); renderKpis(); sstap_termoRender(); renderUnidades(); sstap_filterRows();
   }catch(err){
     console.error('[SST] treinamentos online:',err);
     const cnt=document.getElementById('sstap_inscriptionCount'); if(cnt) cnt.textContent='Consulta indisponível';
