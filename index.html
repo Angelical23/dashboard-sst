@@ -2218,6 +2218,9 @@ document.getElementById('tsSalvar').addEventListener('click', async ()=>{
       <button type="button" class="btn primary" id="rsSalvar">Salvar minha assinatura</button>
     </div>
     <hr style="margin:14px 0;border:0;border-top:1px solid #e2e8f0;">
+    <b style="font-size:13px;">Controle de assinaturas pendentes</b>
+    <div id="rsControle" style="margin:8px 0 4px;font-size:12.5px;">Carregando...</div>
+    <hr style="margin:14px 0;border:0;border-top:1px solid #e2e8f0;">
     <b style="font-size:13px;">Aplicar em lote</b>
     <p id="rsLoteOsTxt" style="font-size:13px;margin:8px 0 4px;">...</p>
     <button type="button" class="btn" id="rsLoteOs" disabled>Assinar OS pendentes como Segurança do Trabalho</button>
@@ -5691,6 +5694,27 @@ function rsAtualizaContagem(){
   document.getElementById('rsLoteEpiTxt').textContent = `Fichas de EPI com itens assinados, sem o Responsável Legal: ${epi.length}`;
   document.getElementById('rsLoteOs').disabled = !os.length || !(minhaAssin && minhaAssin.img);
   document.getElementById('rsLoteEpi').disabled = !epi.length || !(minhaAssin && minhaAssin.img);
+  rsControleRender();
+}
+let rsAssinCad = null, rsAcessos = [];
+function rsLinhaColab(c){ return `<li style="padding:2px 0;">${acEsc(c.nome)}<span style="color:#64748b;"> — ${acEsc(c.local || 'sem local')}</span></li>`; }
+function rsControleRender(){
+  const el = document.getElementById('rsControle'); if(!el) return;
+  const nz = (t)=> normalizarTexto(String(t || '').trim());
+  const lideres = rsAcessos.filter(u => u.papel === 'lider');
+  const cad = rsAssinCad;   // Set de user_id com assinatura cadastrada (null = não foi possível ler)
+  const grupos = new Map();
+  rsLoteEpi.forEach(c => {
+    const ls = lideres.filter(u => !nz(u.local) || nz(u.local) === nz(c.local));
+    const donos = ls.length ? ls : [null];
+    donos.forEach(u => { const k = u ? u.user_id : '-'; if(!grupos.has(k)) grupos.set(k, { u, itens: [] }); grupos.get(k).itens.push(c); });
+  });
+  const stat = (u)=> !u ? '' : (cad === null ? '' : (cad.has(u.user_id) ? '<span style="color:#166534;font-weight:700;">✔ assinatura cadastrada</span>' : '<span style="color:#b91c1c;font-weight:700;">✖ ainda não cadastrou a assinatura</span>'));
+  const blocoResp = [...grupos.values()].sort((a, b) => b.itens.length - a.itens.length).map(g => `<details style="border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;margin-bottom:6px;"><summary style="cursor:pointer;"><b>${g.u ? acEsc(g.u.nome || g.u.email.split('@')[0]) : 'Sem responsável cadastrado para o local'}</b>${g.u ? ` <span style="color:#64748b;">(${acEsc(g.u.local || 'todos os locais')})</span>` : ''} — <b>${g.itens.length}</b> ficha(s) sem assinatura do Responsável ${g.u ? '<br>' + stat(g.u) : ''}</summary><ul style="margin:6px 0 0 16px;padding:0;max-height:160px;overflow:auto;">${g.itens.map(rsLinhaColab).join('')}</ul></details>`).join('');
+  const semCad = cad === null ? [] : lideres.filter(u => !cad.has(u.user_id));
+  el.innerHTML = `<div style="margin-bottom:10px;"><b>Segurança do Trabalho — OS assinadas pelo colaborador, falta a sua assinatura (${rsLoteOs.length})</b>${rsLoteOs.length ? `<ul style="margin:4px 0 0 16px;padding:0;max-height:140px;overflow:auto;">${rsLoteOs.map(rsLinhaColab).join('')}</ul>` : '<div style="color:#166534;">✔ Nada pendente.</div>'}</div>
+    <div style="margin-bottom:10px;"><b>Responsável Legal — fichas de EPI com itens assinados, sem a assinatura do Responsável (${rsLoteEpi.length})</b>${blocoResp || '<div style="color:#166534;">✔ Nada pendente.</div>'}</div>
+    <div><b>Responsáveis (líderes) sem assinatura cadastrada${cad === null ? '' : ' (' + semCad.length + ')'}</b>${cad === null ? '<div style="color:#92400e;">Não foi possível verificar (rode o supabase_assinatura_admin_ler.sql).</div>' : (semCad.length ? `<ul style="margin:4px 0 0 16px;padding:0;">${semCad.map(u => `<li>${acEsc(u.nome || u.email.split('@')[0])}<span style="color:#64748b;"> — ${acEsc(u.local || 'todos os locais')}</span></li>`).join('')}</ul>` : '<div style="color:#166534;">✔ Todos cadastraram.</div>')}</div>`;
 }
 let rsLoteOs = [], rsLoteEpi = [], rsFichasComResp = new Set();
 async function abrirMinhaAssin(){
@@ -5702,6 +5726,14 @@ async function abrirMinhaAssin(){
   document.getElementById('modalRespOverlay').classList.add('open');
   requestAnimationFrame(rsIniciaPad);
   try{ await painelCarregarAssinaturas(); const f = await epiBuscarTudo('epi_fichas', 'colaborador_id,resp_em'); rsFichasComResp = new Set(f.filter(x => x.resp_em).map(x => String(x.colaborador_id))); }catch(e){ console.warn(e); }
+  try{
+    if(!acDados.length){ const r = await supabaseClient.rpc('listar_acessos'); if(!r.error) acDados = r.data || []; }
+    rsAcessos = acDados;
+    const { data: d } = await supabaseClient.from('assinatura_responsavel').select('user_id');
+    const nLid = rsAcessos.filter(u => u.papel === 'lider').length;
+    // se a regra do banco só deixa ler a própria linha, não dá para afirmar quem falta: mostra aviso
+    rsAssinCad = (!d || perfilAtual !== 'admin' || !rsAcessos.length || (nLid > 1 && d.length <= 1)) ? null : new Set(d.map(x => x.user_id));
+  }catch(e){ console.warn(e); rsAssinCad = null; }
   rsAtualizaContagem();
 }
 window.abrirMinhaAssin = abrirMinhaAssin;
