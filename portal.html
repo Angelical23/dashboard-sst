@@ -256,10 +256,11 @@ async function sair(){
 /* ---------- telas ---------- */
 function cursoItem(c){
   const concl = c.status === 'CONCLUIDO', p = Math.round(c.percentual || 0);
-  return `<button class="item" onclick="abrirTrein('${esc(c.inscricao_id)}')"><div class="ic">${concl ? '🏅' : '🎓'}</div><div class="grow">
+  const falta = !concl && c.aguardando_termo;
+  return `<button class="item" style="${falta ? 'border-left:4px solid #f59e0b' : ''}" onclick="abrirTrein('${esc(c.inscricao_id)}')"><div class="ic">${concl ? '🏅' : '🎓'}</div><div class="grow">
     <div class="nm">${esc(c.titulo)}</div>
     <div class="sub">${c.duracao_minutos ? esc(cargaTxt(c.duracao_minutos)) : ''}${c.data_limite && !concl ? ' · prazo ' + dataBR(c.data_limite) : ''}${concl ? (c.duracao_minutos ? ' · ' : '') + 'Concluído em ' + dataBR(c.data_conclusao) + (c.nota_final != null ? ' · Nota ' + esc(c.nota_final) + '%' : '') : ''}</div>
-    ${concl ? '<span class="pill ok">Certificado emitido</span>' :
+    ${concl ? '<span class="pill ok">Certificado emitido</span>' : falta ? `<span class="pill" style="background:#fef3c7;color:#92400e">⚠ Falta assinar o termo</span><span class="pill pr" style="margin-left:6px">Assinar Termo</span>` :
       `<div class="bar"><i style="width:${p}%"></i></div><span class="pill ${c.status === 'REPROVADO' ? 'er' : 'pr'}">${c.status === 'REPROVADO' ? 'Refazer a prova' : (p > 0 ? 'Continuar de onde parou (' + p + '%)' : 'Começar')}</span>`}
     </div><span>›</span></button>`;
 }
