@@ -69,6 +69,36 @@ canvas{width:100%;height:170px;border:2px dashed #94a3b8;border-radius:12px;back
 #toast.on{opacity:1}#toast.bad{background:#991b1b}
 .sel{font:10px/1.5 monospace;color:#475569;background:#f3f7f9;border:1px dashed #b8c6cf;padding:7px;border-radius:8px;word-break:break-all;margin-top:8px}
 .leg{font-size:10px;color:#7a5b00;background:#fff8e1;border-radius:6px;padding:1px 6px;font-weight:800;margin-left:4px}
+
+.on-b{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:20px;padding:4px 9px;white-space:nowrap}
+.on-b i{width:7px;height:7px;border-radius:50%;background:#10b981;display:block}
+.idc{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.idc .r1{display:flex;align-items:center;gap:12px}
+.idc .av2{width:48px;height:48px;border-radius:14px;background:#059669;color:#fff;font-weight:800;font-size:16px;display:grid;place-items:center;flex:none}
+.idc small{font-size:10px;font-weight:800;letter-spacing:.6px;color:#047857;text-transform:uppercase;display:block}
+.idc .nn{font-size:16px;font-weight:800;color:#1e293b;overflow-wrap:anywhere}
+.idc .ss{font-size:12px;color:#475569}
+.ban{margin-top:12px;padding:11px 12px;border-radius:12px;border:1px solid #fde68a;background:#fffbeb;color:#78350f;display:flex;gap:9px;align-items:center;font-size:12px;font-weight:700;line-height:1.35}
+.ban.ok{border-color:#a7f3d0;background:#ecfdf5;color:#065f46}
+.k4{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+.k4 button{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:13px;text-align:left;font:inherit;cursor:pointer;min-height:118px;display:flex;flex-direction:column;justify-content:space-between}
+.k4 button.rd{border-color:#fecaca}.k4 button.am{border-color:#fcd34d}
+.k4 .t1{display:flex;justify-content:space-between;align-items:center}
+.k4 .ik{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:#ecfdf5}
+.k4 .rd .ik{background:#fef2f2}.k4 .am .ik{background:#fffbeb}
+.k4 .tg{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px}
+.k4 .rd .tg{background:#fee2e2;color:#b91c1c}.k4 .am .tg{background:#fef3c7;color:#92400e}
+.k4 b{display:block;font-size:26px;line-height:1;color:#1e293b}.k4 .rd b{color:var(--red)}.k4 .am b{color:var(--amb)}
+.k4 span.l{display:block;font-size:12px;font-weight:700;color:#475569;margin-top:5px}
+.ac{background:#fff;border:1px solid var(--bd);border-left:4px solid var(--em);border-radius:16px;padding:12px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.ac.os{border-left-color:#1e293b}.ac.tr{border-left-color:#f59e0b}
+.ac .tgl{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px;background:#d1fae5;color:#065f46}
+.ac.os .tgl{background:#e2e8f0;color:#1e293b}.ac.tr .tgl{background:#fef3c7;color:#92400e}
+.ac .tt2{font-size:14px;font-weight:800;color:#1e293b;margin-top:4px;overflow-wrap:anywhere}
+.ac .dd{font-size:11px;color:var(--mut);margin-top:1px}
+.ac button{min-height:48px;padding:0 14px;border:0;border-radius:12px;color:#fff;font:inherit;font-size:12px;font-weight:800;background:#059669;flex:none;cursor:pointer}
+.ac.os button{background:#1e293b}.ac.tr button{background:#d97706}
+.ac button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -76,7 +106,7 @@ canvas{width:100%;height:170px;border:2px dashed #94a3b8;border-radius:12px;back
   <header id="hd">
     <button class="ham" onclick="dr(1)" aria-label="Abrir menu">☰</button>
     <div class="t"><h1 id="tt">Início</h1><small id="ts">Portal do Colaborador</small></div>
-    <span style="width:44px"></span>
+    <span class="on-b" id="onb"><i></i>Online</span>
   </header>
   <main id="m"><div class="card"><p>Carregando...</p></div></main>
   <div id="bk" onclick="dr(0)"></div>
@@ -115,6 +145,7 @@ function dr(o){ $('app').classList.toggle('open', !!o); }
 function head(t, s){ $('tt').textContent = t; $('ts').textContent = s || 'Portal do Colaborador'; }
 
 /* ---------- dados derivados ---------- */
+const osN = () => (D.os && !D.os.assinada ? 1 : 0);
 const epPend = () => (D.epis || []).filter(x => !x.assinado_em);
 const epOk   = () => (D.epis || []).filter(x => x.assinado_em);
 const cuPend = () => (D.cursos || []).filter(c => c.status !== 'CONCLUIDO');
@@ -124,7 +155,7 @@ const tipoNome = t => ({ E:'Entrega', S:'Substituição', D:'Devolução' }[t] |
 
 function nav(){
   $('nv').innerHTML = MENU.map(([k, i, t]) => `<button class="${tela === k ? 'on' : ''}" onclick="go('${k}')"><span>${i}</span>${t}` +
-    (k === 'inicio' ? `<span class="bd${epPend().length + cuPend().length ? '' : ' g'}">${epPend().length + cuPend().length}</span>` : '') +
+    (k === 'inicio' ? `<span class="bd${epPend().length + cuPend().length + osN() ? '' : ' g'}">${epPend().length + cuPend().length + osN()}</span>` : '') +
     (k === 'epi' && epPend().length ? `<span class="bd">${epPend().length}</span>` : '') +
     (k === 'trein' && cuPend().length ? `<span class="bd">${cuPend().length}</span>` : '') + `</button>`).join('');
 }
@@ -227,22 +258,52 @@ function cursoItem(c){
   const concl = c.status === 'CONCLUIDO', p = Math.round(c.percentual || 0);
   return `<button class="item" onclick="abrirTrein('${esc(c.inscricao_id)}')"><div class="ic">${concl ? '🏅' : '🎓'}</div><div class="grow">
     <div class="nm">${esc(c.titulo)}</div>
-    <div class="sub">${c.duracao_minutos ? esc(c.duracao_minutos) + ' min' : ''}${c.data_limite && !concl ? ' · prazo ' + dataBR(c.data_limite) : ''}${concl ? 'Concluído em ' + dataBR(c.data_conclusao) + (c.nota_final != null ? ' · Nota ' + esc(c.nota_final) + '%' : '') : ''}</div>
+    <div class="sub">${c.duracao_minutos ? esc(cargaTxt(c.duracao_minutos)) : ''}${c.data_limite && !concl ? ' · prazo ' + dataBR(c.data_limite) : ''}${concl ? (c.duracao_minutos ? ' · ' : '') + 'Concluído em ' + dataBR(c.data_conclusao) + (c.nota_final != null ? ' · Nota ' + esc(c.nota_final) + '%' : '') : ''}</div>
     ${concl ? '<span class="pill ok">Certificado emitido</span>' :
       `<div class="bar"><i style="width:${p}%"></i></div><span class="pill ${c.status === 'REPROVADO' ? 'er' : 'pr'}">${c.status === 'REPROVADO' ? 'Refazer a prova' : (p > 0 ? 'Continuar de onde parou (' + p + '%)' : 'Começar')}</span>`}
     </div><span>›</span></button>`;
 }
+function osPend(){ return D.os && !D.os.assinada ? D.os : null; }
+function termoPend(){ return (D.cursos || []).filter(c => c.status !== 'CONCLUIDO' && c.aguardando_termo); }
 function inicio(m){
-  head('Início', 'Minhas pendências');
-  const ep = epPend(), cu = cuPend();
-  m.innerHTML = `<div class="card"><div class="sub">Olá,</div><div class="nm" style="font-size:18px">${esc(D.colaborador.nome)}</div><div class="sub">Veja o que falta fazer.</div></div>
-  <div class="kpis">
-    <button class="kpi r" onclick="go('epi')"><span>Para assinar</span><b>${ep.length}</b></button>
-    <button class="kpi a" onclick="go('trein')"><span>Treinamentos</span><b>${cu.length}</b></button>
-    <button class="kpi g" onclick="go('docs')"><span>Assinados</span><b>${epOk().length + cuOk().length}</b></button></div>
-  ${cu.length ? '<h2>Treinamento para fazer</h2>' + cu.map(cursoItem).join('') : ''}
-  <h2>Documentos para assinar</h2>
-  ${ep.length ? `<button class="item" onclick="assinar()"><div class="ic">🦺</div><div class="grow"><div class="nm">Ficha de EPI — ${ep.length} ${ep.length === 1 ? 'item' : 'itens'}</div><span class="pill pe">Aguardando sua assinatura</span></div><span>›</span></button>` : '<div class="sub" style="padding:4px 2px">Nenhum documento pendente 🎉</div>'}`;
+  const ep = epPend(), os = osPend(), tp = termoPend(), emAnd = cuPend().filter(c => !c.aguardando_termo);
+  const col = D.colaborador, ini = ((col.nome || '').split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('') || '?').toUpperCase();
+  const total = ep.length + (os ? 1 : 0) + tp.length;
+  head('Minhas Pendências SST', col.nome + (col.cpf_final ? ' • CPF final ' + col.cpf_final : ''));
+  const k = (cls, ic, tag, n, lbl, fn) => `<button class="${n ? cls : ''}" onclick="${fn}"><div class="t1"><div class="ik">${ic}</div>${n && tag ? `<span class="tg">${tag}</span>` : ''}</div>
+    <div><b>${n}</b><span class="l">${lbl}</span></div></button>`;
+  const osCard = os ? `<div class="ac os"><div class="grow"><span class="tgl">ORDEM DE SERVIÇO • NR-01</span>
+      <div class="tt2">Ordem de Serviço SST</div><div class="dd">${os.data ? 'Emitida em ' + dataBR(os.data) : 'Aguardando sua assinatura'}${os.formato_ok ? '' : ' · formato não suportado, fale com seu responsável'}</div></div>
+      <button id="btnOs" ${os.formato_ok ? '' : 'disabled'} onclick="assinarOs()">Ler e Assinar</button></div>` : '';
+  m.innerHTML = `<div class="idc"><div class="r1"><div class="av2">${esc(ini)}</div><div class="grow"><small>Colaborador autenticado</small>
+      <div class="nn">${esc(col.nome)}</div><div class="ss">${esc([col.funcao, col.local].filter(Boolean).join(' • '))}</div></div></div>
+    <div class="ban${total ? '' : ' ok'}"><span style="font-size:18px">${total ? '🔔' : '✅'}</span><span>${total ? `Você possui ${total} documento(s) aguardando sua assinatura digital.` : 'Tudo em dia! Você não possui pendências de assinatura SST.'}</span></div></div>
+  <div class="k4">
+    ${k('rd', '🦺', 'Assinar', ep.length, 'EPIs Pendentes de Aceite', "go('epi')")}
+    ${k('rd', '📝', 'Assinar', os ? 1 : 0, 'Ordens de Serviço Pendentes', os ? "assinarOs()" : "go('docs')")}
+    ${k('am', '🏅', 'Certificar', tp.length, 'Treinamentos para Assinar', "go('trein')")}
+    ${k('', '🛡️', '', epOk().length, 'Meus EPIs em Uso', "go('docs')")}
+  </div>
+  <h2>Ações pendentes imediatas</h2>
+  ${total ? (ep.length ? `<div class="ac"><div class="grow"><span class="tgl">ENTREGA DE EPI • NR-06</span>
+      <div class="tt2">${ep.length} equipamento(s) lançado(s)</div><div class="dd">${esc(ep.slice(0, 3).map(x => x.descricao || 'Item').join(', '))}${ep.length > 3 ? '…' : ''}</div></div>
+      <button onclick="assinar()">Confirmar</button></div>` : '') + osCard +
+    tp.map(c => `<div class="ac tr"><div class="grow"><span class="tgl">TREINAMENTO</span><div class="tt2">${esc(c.titulo)}</div>
+      <div class="dd">${c.duracao_minutos ? 'Carga: ' + esc(cargaTxt(c.duracao_minutos)) + ' • ' : ''}Prova aprovada${c.nota_final != null ? ' (nota ' + esc(c.nota_final) + ')' : ''}</div></div>
+      <button onclick="abrirTrein('${esc(c.inscricao_id)}')">Assinar Termo</button></div>`).join('')
+    : '<div class="card" style="text-align:center"><div class="nm">Nenhuma pendência encontrada! 🎉</div><div class="sub">Seus EPIs, OS e certificados estão em dia.</div></div>'}
+  ${emAnd.length ? '<h2>Treinamentos em andamento</h2>' + emAnd.map(cursoItem).join('') : ''}`;
+}
+function cargaTxt(min){ min = Number(min) || 0; const h = Math.floor(min / 60), r = min % 60; return h ? h + 'h' + (r ? String(r).padStart(2, '0') : '') : r + ' min'; }
+async function assinarOs(){
+  const b = $('btnOs'); if(b){ b.disabled = true; b.textContent = 'Abrindo...'; }
+  try{
+    const r = await rpc('portal_link_os', { p_sessao: SESSAO });
+    if(!r.ok){ if(r.sessao_invalida){ await carregar(); return render(); } toast(r.erro || 'Não foi possível abrir a OS.', true); if(b){ b.disabled = false; b.textContent = 'Ler e Assinar'; } return; }
+    const slug = (D.colaborador.nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+    const u = new URL('assinar.html', location.href); u.search = ''; u.hash = slug + '-' + r.codigo;
+    location.href = u.href;
+  }catch(e){ toast('Falha de conexão: ' + e.message, true); if(b){ b.disabled = false; b.textContent = 'Ler e Assinar'; } }
 }
 function linhaEpi(x){
   const ok = !!x.assinado_em;
@@ -266,12 +327,14 @@ function trein(m){
 function docs(m){
   head('Documentos assinados', 'Histórico');
   const L = epOk();
-  m.innerHTML = (L.map(x => `<button class="item" onclick="verSelo('${esc(x.id)}')"><div class="grow"><div class="nm">${esc(rotuloEpi(x))}${x.legado ? '<span class="leg">LEGADO</span>' : ''}</div>
+  m.innerHTML = ((D.os && D.os.assinada ? `<div class="item" style="cursor:default"><div class="grow"><div class="nm">Ordem de Serviço SST</div><div class="sub">${D.os.data ? 'Emitida em ' + dataBR(D.os.data) : ''}</div><span class="pill ok">Assinada</span></div></div>` : '') + L.map(x => `<button class="item" onclick="verSelo('${esc(x.id)}')"><div class="grow"><div class="nm">${esc(rotuloEpi(x))}${x.legado ? '<span class="leg">LEGADO</span>' : ''}</div>
       <div class="sub">Assinado em ${dataBR(x.assinado_em)}</div><span class="pill ok">Assinado · selo SHA-256</span></div><span>›</span></button>`).join('') +
     cuOk().map(c => `<button class="item" onclick="abrirTrein('${esc(c.inscricao_id)}')"><div class="grow"><div class="nm">Certificado — ${esc(c.titulo)}</div>
       <div class="sub">${dataBR(c.data_conclusao)}${c.codigo ? ' · ' + esc(c.codigo) : ''}</div><span class="pill ok">Certificado emitido</span></div><span>›</span></button>`).join('')) ||
     '<div class="sub">Você ainda não tem documentos assinados.</div>';
 }
+document.addEventListener('visibilitychange', async ()=>{ if(!document.hidden && D && SESSAO){ try{ if(await carregar()) render(); }catch(e){} } });
+window.addEventListener('pageshow', async (ev)=>{ if(ev.persisted && D && SESSAO){ try{ if(await carregar()) render(); }catch(e){} } });
 function render(){
   if(!D) return loginTela();
   $('hd').classList.add('on'); nav();
