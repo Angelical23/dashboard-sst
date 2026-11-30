@@ -1267,10 +1267,11 @@
       </div>
       <div class="table-panel">
         <div class="table-header"><h3>COLABORADORES COM ASSINATURA PENDENTE</h3></div>
+        <div id="waLote" style="margin:0 0 10px;"></div>
         <div class="table-scroll">
           <table class="tbl-ativos">
-            <thead><tr><th>COLABORADOR</th><th class="col-loc">LOCAL DE TRABALHO</th><th>WHATSAPP</th><th>DOCUMENTOS PENDENTES</th><th>ÚLTIMO ENVIO</th><th>Ações</th></tr></thead>
-            <tbody id="waCorpo"><tr><td colspan="6" class="loading">Carregando...</td></tr></tbody>
+            <thead><tr><th style="width:30px"><input type="checkbox" id="waSelTodos" title="Selecionar todos do filtro com WhatsApp"></th><th>COLABORADOR</th><th class="col-loc">LOCAL DE TRABALHO</th><th>WHATSAPP</th><th>DOCUMENTOS PENDENTES</th><th>ACESSO AO PORTAL</th><th>ÚLTIMO ENVIO</th><th>Ações</th></tr></thead>
+            <tbody id="waCorpo"><tr><td colspan="8" class="loading">Carregando...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -7757,6 +7758,7 @@ async function waCarregar(){
       e.n++; if(!e.ultimo || r.enviado_em > e.ultimo) e.ultimo = r.enviado_em;
     });
     waErro = null; waCarregadoUmaVez = true;
+    try{ if(ehAdmin()) await ptCarregar(); }catch(e){ console.warn(e); }
   }catch(err){
     waErro = err.message || String(err);
     console.error(err);
@@ -7784,7 +7786,17 @@ function waRenderBarras(){
     }).join('') + '</div>';
 }
 
-let waListaAtual = [];
+let waListaAtual = [], waSel = new Set();
+const waPt = (id)=>{ try{ return ptSt[String(id)]; }catch(e){ return undefined; } };
+const waPtOk = ()=>{ try{ return ptOk; }catch(e){ return false; } };
+function waAcesso(id){
+  if(!waPtOk()) return ['—', 'cz', 'x'];
+  const r = waPt(id);
+  if(!r) return ['Sem link', 'cz', 'sem'];
+  if(r.bloqueado) return ['Bloqueado', 'vm', 'bloq'];
+  if(!r.tem_pin) return ['Nunca entrou', 'am', 'nunca'];
+  return [r.ultimo_acesso ? 'Entrou em ' + new Date(r.ultimo_acesso).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' }) : 'Já entrou', 'ok', 'entrou'];
+}
 function waRender(){
   waAtualizarBadge();
   const av = document.getElementById('waAviso');
@@ -7822,7 +7834,11 @@ function waRender(){
     ['enviado', 'Enviado e não assinou', base.filter(x => waEnvios[String(x.c.id)]).length],
     ['nunca', 'Nunca enviados', base.filter(x => !waEnvios[String(x.c.id)]).length],
     ['reenviar', 'Reenviar (+3 dias)', base.filter(reenv).length],
-    ['sem', 'Sem WhatsApp', base.filter(x => !waNumeros[String(x.c.id)]).length]
+    ['sem', 'Sem WhatsApp', base.filter(x => !waNumeros[String(x.c.id)]).length],
+    ...(waPtOk() ? [['portal_nunca', 'Nunca acessou o portal', base.filter(x => ['sem', 'nunca'].includes(waAcesso(x.c.id)[2])).length],
+                    ['portal_naoassinou', 'Acessou e não assinou', base.filter(x => waAcesso(x.c.id)[2] === 'entrou').length],
+                    ['portal_bloq', 'Bloqueados', base.filter(x => waAcesso(x.c.id)[2] === 'bloq').length]] : []),
+    ['com', '💬 Com WhatsApp', base.filter(x => !!waNumeros[String(x.c.id)]).length]
   ];
   document.getElementById('waChips').innerHTML = chips.map(([k, t, n]) => `<button type="button" class="epi-chip${waFiltro === k ? ' on' : ''}" data-wa="${k}">${t}<b>${n}</b></button>`).join('');
   let lista = base.filter(x => {
@@ -7831,14 +7847,18 @@ function waRender(){
     if(waFiltro === 'nunca') return !waEnvios[String(x.c.id)];
     if(waFiltro === 'reenviar') return reenv(x);
     if(waFiltro === 'sem') return !waNumeros[String(x.c.id)];
+    if(waFiltro === 'com') return !!waNumeros[String(x.c.id)];
+    if(waFiltro === 'portal_nunca') return ['sem', 'nunca'].includes(waAcesso(x.c.id)[2]);
+    if(waFiltro === 'portal_naoassinou') return waAcesso(x.c.id)[2] === 'entrou';
+    if(waFiltro === 'portal_bloq') return waAcesso(x.c.id)[2] === 'bloq';
     return x.pend.includes(waFiltro);
   });
   waListaAtual = lista;
 
   const corpo = document.getElementById('waCorpo');
   if(!lista.length){
-    corpo.innerHTML = `<tr><td colspan="6" class="empty">${todos.length ? 'Nenhum colaborador neste filtro.' : 'Nenhuma assinatura pendente. 🎉'}</td></tr>`;
-    document.getElementById('waMais').innerHTML = '';
+    corpo.innerHTML = `<tr><td colspan="8" class="empty">${todos.length ? 'Nenhum colaborador neste filtro.' : 'Nenhuma assinatura pendente. 🎉'}</td></tr>`;
+    document.getElementById('waMais').innerHTML = ''; waRenderLote([]);
     return;
   }
   corpo.innerHTML = lista.slice(0, waLimite).map(x => {
@@ -7851,16 +7871,21 @@ function waRender(){
       ult = waHoje(env.ultimo) ? `<span class="wa-tag ok">✔ Enviado hoje ${new Date(env.ultimo).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</span>`
           : d >= 3 ? `<span class="wa-tag am">Enviado há ${d} dias</span>` : `<span class="wa-tag ok">Enviado há ${d} dia${d === 1 ? '' : 's'}</span>`;
     }
+    const ac = waAcesso(id), usaPortal = waPtOk(), fn = usaPortal ? 'waPortalEnviar' : 'waEnviar';
     if(!num) btn = `<button class="btn btn-sm" type="button" onclick="waEditarNumero('${id}')">✏️ Cadastrar nº</button>`;
-    else if(!env) btn = `<button class="btn btn-sm wa-go" type="button" onclick="waEnviar('${id}')">💬 Enviar</button>`;
-    else if(waHoje(env.ultimo)) btn = `<button class="btn btn-sm wa-go feito" type="button" title="Enviar de novo" onclick="waEnviar('${id}')">✔ Enviado</button>`;
-    else btn = `<button class="btn btn-sm" type="button" onclick="waEnviar('${id}')">↻ Reenviar</button>`;
+    else if(usaPortal && ac[2] === 'sem') btn = `<button class="btn btn-sm wa-go" type="button" onclick="waPortalEnviar('${id}')">💬 Enviar portal</button>`;
+    else if(!env) btn = `<button class="btn btn-sm wa-go" type="button" onclick="${fn}('${id}')">💬 Enviar</button>`;
+    else if(waHoje(env.ultimo)) btn = `<button class="btn btn-sm wa-go feito" type="button" title="Enviar de novo" onclick="${fn}('${id}')">✔ Enviado</button>`;
+    else btn = `<button class="btn btn-sm" type="button" onclick="${fn}('${id}')">↻ Cobrar</button>`;
+    if(usaPortal && ac[2] === 'bloq') btn += ` <button class="btn btn-sm" type="button" title="Zerar PIN" onclick="ptZerar('${id}')">🔑</button>`;
     return `<tr>
+      <td><input type="checkbox" ${num ? '' : 'disabled'} ${waSel.has(id) ? 'checked' : ''} onchange="waTogSel('${id}',this.checked)"></td>
       <td><div class="wa-who"><span class="wa-av">${epiEsc(ini)}</span><div><b>${epiEsc(c.nome)}</b><div class="epi-sub" style="margin:0;">${epiEsc(c.cpf || '')}</div></div></div></td>
       <td class="col-loc">${epiEsc(c.local || '')}</td>
       <td style="white-space:nowrap;">${num ? epiEsc(waFmt(num)) + `<button class="wa-ed" type="button" title="Editar número" onclick="waEditarNumero('${id}')">✏️</button>` : '<span class="wa-tag vm">Sem WhatsApp</span>'}</td>
-      <td>${tags}</td><td>${ult}</td><td class="acoes">${btn}</td></tr>`;
+      <td>${tags}</td><td><span class="wa-tag ${ac[1]}">${ac[0]}</span></td><td>${ult}</td><td class="acoes">${btn}</td></tr>`;
   }).join('');
+  waRenderLote(lista);
   document.getElementById('waMais').innerHTML = lista.length > waLimite
     ? `<button class="btn" type="button" onclick="waLimite+=200;waRender()">Mostrar mais (${lista.length - waLimite} restantes)</button>` : '';
 }
@@ -7957,7 +7982,7 @@ window.waEnviarDoCartao = waEnviarDoCartao;
    Portal do colaborador — painel do administrador
    (link pessoal permanente, PIN, bloqueio; WhatsApp / copiar / zerar PIN / novo link)
    ========================================================= */
-let ptSt = {}, ptFiltro = 'todos', ptLimite = 80, ptOcupado = false, ptOk = false, ptErro = '';
+let ptSt = {}, ptWa = '', ptFiltro = 'todos', ptLimite = 80, ptOcupado = false, ptOk = false, ptErro = '';
 const ptUrl = (tok)=>{ const u = new URL('portal.html', location.href); u.search = ''; u.hash = ''; u.searchParams.set('t', tok); return u.href; };
 async function ptCarregar(){
   try{
@@ -7968,7 +7993,7 @@ async function ptCarregar(){
 }
 async function ptAbrir(){
   if(!ehAdmin()){ toast('Somente administrador gerencia o Portal do colaborador.'); return; }
-  document.getElementById('ptBusca').value = ''; ptFiltro = 'todos'; ptLimite = 80;
+  document.getElementById('ptBusca').value = ''; ptFiltro = 'todos'; ptWa = ''; ptLimite = 80;
   document.getElementById('modalPortal').classList.add('open');
   document.getElementById('ptLista').innerHTML = '<div class="empty-note">Carregando...</div>';
   if(!waCarregadoUmaVez) await waCarregar();
@@ -7989,7 +8014,12 @@ function ptRender(){
   const conta = k => todos.filter(x => x.s[0] === k).length;
   document.getElementById('ptChips').innerHTML = [['todos', 'Todos', todos.length], ['sem', 'Sem link', conta('sem')], ['aguard', 'Aguardando 1º acesso', conta('aguard')], ['ativo', 'Ativos', conta('ativo')], ['bloq', 'Bloqueados', conta('bloq')]]
     .map(([k, t, n]) => `<button type="button" class="epi-chip${ptFiltro === k ? ' on' : ''}" onclick="ptFiltro='${k}';ptLimite=80;ptRender()">${t}<b>${n}</b></button>`).join('');
+  const nComWa = todos.filter(x => waNumeros[String(x.c.id)]).length;
+  document.getElementById('ptChips').innerHTML += `<span style="flex:0 0 1px;background:#cbd5e1;margin:0 4px;"></span>` +
+    [['com', '💬 Com WhatsApp', nComWa], ['sem', 'Sem WhatsApp', todos.length - nComWa]]
+    .map(([k, t, n]) => `<button type="button" class="epi-chip${ptWa === k ? ' on' : ''}" onclick="ptWa=ptWa==='${k}'?'':'${k}';ptLimite=80;ptRender()">${t}<b>${n}</b></button>`).join('');
   const lista = todos.filter(x => (ptFiltro === 'todos' || x.s[0] === ptFiltro) &&
+    (!ptWa || (ptWa === 'com') === !!waNumeros[String(x.c.id)]) &&
     (!termo || normalizarTexto(x.c.nome).includes(termo) || (termoNum && String(x.c.cpf || '').replace(/\D/g, '').includes(termoNum))));
   if(!lista.length){ el.innerHTML = '<div class="empty-note">Nenhum colaborador neste filtro.</div>'; return; }
   el.innerHTML = lista.slice(0, ptLimite).map(({ c, s }) => {
@@ -7999,7 +8029,7 @@ function ptRender(){
       <div style="flex:1 1 210px;min-width:0;"><b style="font-size:13px;">${epiEsc(c.nome)}</b><div class="epi-sub" style="margin:0;">${epiEsc(c.local || '')}${ult ? ' · ' + ult : ''}</div></div>
       <div style="flex:0 0 auto;"><span class="wa-tag ${s[2]}">${s[1]}</span></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:1 1 300px;">
-        <button class="btn btn-sm wa-go" type="button" title="${num ? 'Enviar o link pelo WhatsApp' : 'Sem WhatsApp cadastrado'}" onclick="ptEnviar('${id}')">💬 ${r ? 'Enviar' : 'Gerar e enviar'}</button>
+        <button class="btn btn-sm wa-go" type="button" title="${num ? 'Enviar o link pelo WhatsApp' : 'Sem WhatsApp cadastrado'}" onclick="ptEnviar('${id}')">${num ? '💬 ' + (r ? 'Enviar' : 'Gerar e enviar') : '✎ Cadastrar nº'}</button>
         <button class="btn btn-sm" type="button" onclick="ptCopiar('${id}')">📋 Copiar link</button>
         ${r && (r.tem_pin || r.bloqueado) ? `<button class="btn btn-sm" type="button" onclick="ptZerar('${id}')">🔑 Zerar PIN</button>` : ''}
         ${r ? `<button class="btn btn-sm" type="button" onclick="ptNovo('${id}')">♻ Novo link</button>` : ''}</div></div>`;
@@ -8070,6 +8100,55 @@ document.addEventListener('DOMContentLoaded', ()=>{
 Object.assign(window, { ptFechar, ptAbrir, ptEnviar, ptCopiar, ptZerar, ptNovo, ptRender });
 
 
+function waTogSel(id, on){ on ? waSel.add(String(id)) : waSel.delete(String(id)); waRender(); }
+function waRenderLote(lista){
+  const el = document.getElementById('waLote'); if(!el) return;
+  const elig = lista.filter(x => waNumeros[String(x.c.id)]).map(x => String(x.c.id));
+  waSel.forEach(id => { if(!waNumeros[id]) waSel.delete(id); });
+  const n = [...waSel].length;
+  el.innerHTML = n ? `<div class="wa-aviso" style="background:#ecfdf5;border-color:#a7f3d0;color:#14532d;display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><b>${n} selecionado(s)</b>
+      <button class="btn btn-sm wa-go" type="button" onclick="waLoteProximo()">💬 Cobrar o próximo (${n} restante${n > 1 ? 's' : ''})</button>
+      <button class="btn btn-sm" type="button" onclick="waSel.clear();waRender()">Limpar seleção</button>
+      <span style="font-size:12px;">O WhatsApp abre um por vez. Quem ainda não tem o portal recebe o link do portal; os demais recebem o que falta assinar.</span></div>`
+    : `<div class="epi-sub" style="margin:0;">Marque colaboradores com WhatsApp para cobrar vários, um clique por vez (${elig.length} no filtro).</div>`;
+  const all = document.getElementById('waSelTodos');
+  if(all){ all.checked = elig.length > 0 && elig.every(id => waSel.has(id)); all.onchange = (e)=>{ elig.forEach(id => e.target.checked ? waSel.add(id) : waSel.delete(id)); waRender(); }; }
+}
+function waLoteProximo(){
+  const id = [...waSel][0]; if(!id){ waRender(); return; }
+  waSel.delete(id);
+  (waPtOk() ? waPortalEnviar : waEnviar)(id);
+}
+function waMsgCobranca(c, pend, url){
+  const lista = pend.map(k => '• ' + WA_DOCS.find(d => d.k === k).nome).join('\n');
+  return `Olá, ${waPrimeiroNome(c)}! Você ainda tem documentos de Segurança do Trabalho aguardando a sua assinatura:\n\n${lista}\n\nAbra o seu Portal do Colaborador, é só entrar e assinar pelo celular:\n${url}\n\nSe tiver dúvida, fale com o seu responsável.`;
+}
+async function waPortalEnviar(id){
+  if(waOcupado) return; id = String(id);
+  const c = epiColab(id); if(!c) return;
+  const num = waNumeros[id];
+  if(!num){ waEditarNumero(id); return; }
+  const novo = !waPt(id), pend = waPendentes(c), env = waEnvios[id];
+  if(!novo && !pend.length){ toast('Este colaborador não tem mais documentos pendentes.'); waRender(); return; }
+  if(env && waHoje(env.ultimo) && !confirm(`Já foi enviado hoje para ${c.nome}. Enviar de novo?`)) return;
+  waOcupado = true;
+  const w = window.open('about:blank', 'wa_fila');
+  if(!w){ waOcupado = false; toast('O navegador bloqueou a janela. Permita pop-ups para este site e tente de novo.', 7000); return; }
+  try{
+    const url = await ptLink(id, false);
+    const msg = novo ? ptMsg(c, url) : waMsgCobranca(c, pend, url);
+    w.location.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
+    const { error } = await supabaseClient.from('whatsapp_envios').insert({ colaborador_id:id, documentos:(novo ? 'portal' : pend.join(',')), enviado_por:await waUsuarioEmail() });
+    if(error) toast('Aberto no WhatsApp, mas não consegui registrar o envio: ' + error.message, 7000);
+    else toast(`WhatsApp aberto para ${waPrimeiroNome(c)}. Toque em enviar lá.`, 3500);
+    waEnvios[id] = { ultimo:new Date().toISOString(), n:(env ? env.n : 0) + 1 };
+    auditar(novo ? 'portal_link_enviar' : 'cobrar_whatsapp', id, `${c.nome} — ${novo ? 'link do portal' : 'cobrança: ' + pend.map(k => WA_DOCS.find(d => d.k === k).curto).join(', ')}`);
+  }catch(err){
+    try{ w.close(); }catch(e){}
+    toast('Não foi possível gerar o link do portal: ' + ((err && err.message) || err), 8000);
+  }finally{ waOcupado = false; waRender(); }
+}
+Object.assign(window, { waTogSel, waLoteProximo, waPortalEnviar });
 function waProximo(){
   const x = waListaAtual.find(x => waNumeros[String(x.c.id)] && !waEnvios[String(x.c.id)]);
   if(!x){ toast('Ninguém com WhatsApp e ainda sem envio neste filtro.', 4000); return; }
