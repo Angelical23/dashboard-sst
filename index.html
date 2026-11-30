@@ -1492,7 +1492,7 @@ function renderCursos(){
   if(!cursos.length){ list.innerHTML='<div class="empty-note">Nenhum curso retornado. Verifique o cadastro e as permissões (RLS) da tabela sst_cursos.</div>'; return; }
   list.innerHTML=cursos.map(c=>{
     const det=[];
-    if(c.duracao_minutos!=null) det.push(`${esc(c.duracao_minutos)} min`);
+    { const cm=c.carga_horaria_min??c.duracao_minutos; if(cm!=null) det.push(`Carga horária ${cm>=60?(cm%60?Math.floor(cm/60)+'h'+String(cm%60).padStart(2,'0'):(cm/60)+(cm===60?' hora':' horas')):cm+' min'}`); }
     if(c.nota_minima!=null) det.push(`Nota mínima ${esc(c.nota_minima)}%`);
     if(c.validade_meses!=null) det.push(`Validade ${esc(c.validade_meses)} meses`);
     if(c.setor) det.push(esc(c.setor));
@@ -1580,13 +1580,13 @@ function qRenum(){
 function sstap_addQ(q){ $t('cursoTrnPerguntas').insertAdjacentHTML('beforeend', qHtml(q||{}, 0)); qRenum(); }
 function sstap_delQ(b){ b.closest('.tq').remove(); qRenum(); }
 async function sstap_newCourse(id){
-  $t('cursoTrnId').value=''; ['cursoTrnTit','cursoTrnDesc','cursoTrnSetor','cursoTrnVideo','cursoTrnDur','cursoTrnVal'].forEach(i=>$t(i).value=''); $t('cursoTrnNota').value='70'; $t('cursoTrnAtivo').checked=true;
+  $t('cursoTrnId').value=''; ['cursoTrnTit','cursoTrnDesc','cursoTrnSetor','cursoTrnVideo','cursoTrnDur','cursoTrnVal','cursoTrnInstr','cursoTrnInstrCargo','cursoTrnNorma','cursoTrnConteudo'].forEach(i=>$t(i).value=''); $t('cursoTrnNota').value='70'; $t('cursoTrnAtivo').checked=true; $t('cursoTrnExige').checked=true;
   $t('cursoTrnPerguntas').innerHTML=''; trnBloq=false; $t('cursoTrnBloq').style.display='none'; $t('cursoTrnAddQ').style.display='';
   $t('cursoTrnTitulo').textContent = id ? 'Editar curso' : 'Novo curso';
   if(id){
     const c=cursos.find(x=>String(x.id)===String(id)); if(!c) return;
     $t('cursoTrnId').value=c.id; $t('cursoTrnTit').value=c.titulo||''; $t('cursoTrnDesc').value=c.descricao||''; $t('cursoTrnSetor').value=c.setor||'';
-    $t('cursoTrnVideo').value=c.video_url||''; $t('cursoTrnDur').value=c.duracao_minutos??''; $t('cursoTrnVal').value=c.validade_meses??''; $t('cursoTrnNota').value=c.nota_minima??70; $t('cursoTrnAtivo').checked=c.ativo!==false;
+    $t('cursoTrnVideo').value=c.video_url||''; $t('cursoTrnDur').value=(c.carga_horaria_min??c.duracao_minutos)!=null?Math.round((c.carga_horaria_min??c.duracao_minutos)/60*100)/100:''; $t('cursoTrnInstr').value=c.instrutor_nome||''; $t('cursoTrnInstrCargo').value=c.instrutor_cargo||''; $t('cursoTrnNorma').value=c.norma||''; $t('cursoTrnConteudo').value=c.conteudo_programatico||''; $t('cursoTrnExige').checked=c.exige_video!==false; $t('cursoTrnVal').value=c.validade_meses??''; $t('cursoTrnNota').value=c.nota_minima??70; $t('cursoTrnAtivo').checked=c.ativo!==false;
     try{
       const { data, error } = await supabaseClient.rpc('sst_admin_curso_perguntas', { p_curso_id: c.id });
       if(error) throw error;
@@ -1613,14 +1613,15 @@ function coletaPerguntas(){
 }
 async function sstap_salvarCurso(){
   try{
-    const tit=$t('cursoTrnTit').value.trim(), vid=$t('cursoTrnVideo').value.trim(), dur=parseInt($t('cursoTrnDur').value,10);
+    const tit=$t('cursoTrnTit').value.trim(), vid=$t('cursoTrnVideo').value.trim(), hrs=parseFloat(String($t('cursoTrnDur').value).replace(',','.'));
     if(!tit) throw new Error('Informe o título do curso.');
     if(!vid) throw new Error('Informe o link do vídeo.');
-    if(!(dur>0)) throw new Error('Informe a duração do vídeo em minutos.');
+    if(!(hrs>0)) throw new Error('Informe a carga horária do certificado em horas (ex.: 2).');
     const nota=parseFloat($t('cursoTrnNota').value); if(!(nota>0&&nota<=100)) throw new Error('Nota mínima deve estar entre 1 e 100.');
     let perg=null; if(!trnBloq){ perg=coletaPerguntas(); if(!perg.length) throw new Error('Cadastre pelo menos 1 pergunta.'); }
     const curso={ id:$t('cursoTrnId').value||null, titulo:tit, descricao:$t('cursoTrnDesc').value.trim(), setor:$t('cursoTrnSetor').value.trim(), video_url:vid,
-      duracao_minutos:dur, validade_meses:$t('cursoTrnVal').value||null, nota_minima:nota, ativo:$t('cursoTrnAtivo').checked };
+      carga_horaria_min:Math.round(hrs*60), instrutor_nome:$t('cursoTrnInstr').value.trim(), instrutor_cargo:$t('cursoTrnInstrCargo').value.trim(), norma:$t('cursoTrnNorma').value.trim(), conteudo_programatico:$t('cursoTrnConteudo').value.trim(), exige_video:$t('cursoTrnExige').checked,
+      validade_meses:$t('cursoTrnVal').value||null, nota_minima:nota, ativo:$t('cursoTrnAtivo').checked };
     $t('cursoTrnSalvar').disabled=true;
     const { data, error } = await supabaseClient.rpc('sst_admin_salvar_curso',{ p_curso:curso, p_perguntas:perg });
     if(error) throw new Error(error.message);
@@ -1759,12 +1760,19 @@ window.sstTrainingTab=function(tab){
     <label>SETOR / ÁREA (OPCIONAL)</label><input type="text" id="cursoTrnSetor" placeholder="Ex: Todos, Limpeza...">
     <label>LINK DO VÍDEO (YouTube não listado ou arquivo .mp4)</label><input type="text" id="cursoTrnVideo" placeholder="https://www.youtube.com/watch?v=...">
     <div style="display:flex;gap:10px;">
-      <div style="flex:1"><label>DURAÇÃO DO VÍDEO (MIN)</label><input type="number" id="cursoTrnDur" min="1" placeholder="30"></div>
+      <div style="flex:1"><label>CARGA HORÁRIA DO CERTIFICADO (HORAS)</label><input type="number" id="cursoTrnDur" min="0.25" step="0.25" placeholder="2"></div>
       <div style="flex:1"><label>VALIDADE (MESES)</label><input type="number" id="cursoTrnVal" min="0" placeholder="12"></div>
       <div style="flex:1"><label>NOTA MÍNIMA (%)</label><input type="number" id="cursoTrnNota" min="1" max="100" value="70"></div>
     </div>
+    <div style="display:flex;gap:10px;">
+      <div style="flex:1"><label>INSTRUTOR RESPONSÁVEL</label><input type="text" id="cursoTrnInstr" placeholder="Ex: Eng. Ricardo Vasconcelos"></div>
+      <div style="flex:1"><label>CARGO / REGISTRO DO INSTRUTOR</label><input type="text" id="cursoTrnInstrCargo" placeholder="Ex: Eng. de Segurança do Trabalho — CREA-SP 000000"></div>
+    </div>
+    <label>NORMA / CATEGORIA (aparece no topo do termo)</label><input type="text" id="cursoTrnNorma" placeholder="Ex: NR-06 • CAPACITAÇÃO SST">
+    <label>CONTEÚDO PROGRAMÁTICO (um item por linha)</label><textarea id="cursoTrnConteudo" rows="4" style="width:100%;padding:10px;border:1px solid #d8e1e7;border-radius:8px;font:inherit;" placeholder="Percepção de riscos no posto de trabalho&#10;Uso, conservação e guarda dos EPIs"></textarea>
     <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="cursoTrnAtivo" checked> Curso ativo (aparece para atribuir)</label>
-    <div class="trn-aviso">A duração deve ser a do vídeo: o sistema só libera a prova quando o colaborador assiste pelo menos 90% desse tempo.</div>
+    <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="cursoTrnExige" checked> Exigir assistir o vídeo até o final antes da prova</label>
+    <div class="trn-aviso">A <b>carga horária</b> é o que aparece no termo e no certificado (pode ser diferente do tempo do vídeo). Com a opção acima marcada, o sistema libera a prova quando o colaborador assiste 90% do vídeo, medido pela <b>duração real do vídeo</b>. Desmarcada, a prova é liberada direto e o termo de participação comprova a presença.</div>
     <h2 style="margin-top:18px;">Perguntas da avaliação</h2>
     <div class="trn-aviso hide" id="cursoTrnBloq" style="display:none">Este curso já tem provas realizadas, então as perguntas não podem mais ser alteradas (os dados do curso podem).</div>
     <div id="cursoTrnPerguntas"></div>
