@@ -50,13 +50,25 @@
   .cert p{font-size:14px;}
   .cert .selo{margin-top:16px;text-align:left;font:11px/1.5 ui-monospace,Consolas,monospace;color:#40525f;background:#f3f7f9;border:1px dashed #b8c6cf;padding:10px;word-break:break-all;}
   .cert .selo b{color:var(--azul);}
+  /* termo de participação */
+  .tg{display:inline-block;background:#d1fae5;color:#065f46;font-size:11px;font-weight:800;letter-spacing:.4px;padding:4px 10px;border-radius:20px;text-transform:uppercase}
+  .th{background:#0f3d2e;color:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+  .th h1{color:#fff;font-size:19px;margin:10px 0 12px;line-height:1.25}
+  .th .dd{display:flex;gap:24px;border-top:1px solid #ffffff33;padding-top:10px;font-size:13px}.th .dd small{display:block;color:#a7f3d0;font-size:11px}
+  .tb{background:#f6f8fa;border:1px solid var(--borda);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;margin-bottom:12px}
+  .tc{font-size:12px;font-weight:800;letter-spacing:.6px;color:#334155;margin:14px 0 8px}
+  .tl{list-style:none;padding:0;margin:0}.tl li{display:flex;gap:10px;font-size:14px;line-height:1.45;margin:7px 0}.tl li:before{content:"✔";color:#059669;font-weight:800}
+  .tt{background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:14px;margin:14px 0}
+  .tt label{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5;cursor:pointer}.tt input{width:22px;height:22px;flex:none;margin-top:2px}
+  .tbtn{display:grid;grid-template-columns:1fr 2fr;gap:10px}.tbtn .s{background:#fff;color:#0f172a;border:1px solid var(--borda)}
   @media print{
-    @page{size:A4 landscape;margin:12mm;}
     body{background:#fff;} header,.passos,.nao-imprimir{display:none !important;}
     main{max-width:none;padding:0;} .card{border:0;padding:0;margin:0;}
     .cert{margin:0;min-height:170mm;display:flex;flex-direction:column;justify-content:center;} .cert .n{font-size:30px;} .cert p{font-size:16px;}
   }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <header><b>Gestão de Segurança do Trabalho</b><span>Treinamento online</span></header>
@@ -84,7 +96,7 @@
     <p class="muted" id="tSub"></p>
     <div class="video" id="videoBox"></div>
     <div class="barra"><i id="vbar"></i></div>
-    <div class="linha"><span id="vtxt">0% assistido</span><span>Assista até o final para liberar a avaliação</span></div>
+    <div class="linha"><span id="vtxt">0% assistido</span><span id="vmsg">Assista até o final para liberar a avaliação</span></div>
     <div class="erro hide" id="erroVideo"></div>
     <button class="p" id="btnProva" disabled>Fazer a avaliação</button>
   </section>
@@ -106,10 +118,17 @@
     <button class="p" id="btnTentar">Tentar novamente</button>
   </section>
 
+  <!-- 4b. Termo de participação -->
+  <section class="card hide" id="vTermo">
+    <div id="termoCorpo"></div>
+    <div class="erro hide" id="erroTermo" style="margin-top:8px"></div>
+    <div class="tbtn"><button class="p s" id="btnTermoVoltar" type="button">Voltar</button><button class="p" id="btnTermoAssinar" type="button" disabled>🖋 Assinar Certificado</button></div>
+  </section>
+
   <section class="card hide" id="vAprovado">
     <div class="res nao-imprimir"><div class="big okc" id="rNotaOk"></div><h1>Aprovado!</h1>
       <p class="muted">Treinamento concluído. Seu certificado está abaixo.</p></div>
-    <div class="cert" id="cert"></div>
+    <div id="cert"></div>
     <button class="p nao-imprimir" id="btnImprimir">⬇ Baixar / imprimir certificado (PDF)</button>
     <p class="muted nao-imprimir" style="text-align:center">Na tela de impressão escolha "Salvar como PDF".</p>
   </section>
@@ -124,7 +143,7 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TOKEN = new URLSearchParams(location.search).get('t') || '';
 let CPF3 = '', INFO = null, assistidos = 0, ultimaPos = 0, concluido = false, jogando = false, tickTimer = null, sendTimer = null, player = null, mediaEl = null, enviando = false;
-const VIEWS = ['vCarregando','vErro','vCpf','vVideo','vProva','vReprovado','vAprovado'];
+const VIEWS = ['vCarregando','vErro','vCpf','vVideo','vProva','vReprovado','vTermo','vAprovado'];
 
 function ver(id, passo){
   VIEWS.forEach(v => $(v).classList.toggle('hide', v !== id));
@@ -162,8 +181,17 @@ $('btnCpf').onclick = async () => {
 };
 $('cpf3').addEventListener('keydown', e => { if(e.key === 'Enter') $('btnCpf').click(); });
 
+function cargaTxt(min){
+  min = Math.round(Number(min) || 0); if(!min) return '';
+  if(min < 60) return min + ' min';
+  const h = Math.floor(min / 60), m = min % 60;
+  return m ? `${h}h${String(m).padStart(2, '0')}` : (h === 1 ? '1 hora' : h + ' horas');
+}
+let pctServ = 0;
 function seguir(){
   if(INFO.status === 'CONCLUIDO' && INFO.certificado){ mostrarCertificado(); return; }
+  if(INFO.aguardando_termo){ mostrarTermo(); return; }
+  pctServ = INFO.progresso.percentual || 0;
   assistidos = INFO.progresso.segundos || 0; ultimaPos = INFO.progresso.posicao || 0; concluido = !!INFO.progresso.concluido;
   telaVideo();
 }
@@ -176,7 +204,7 @@ function ytId(u){
 function telaVideo(){
   const c = INFO.curso;
   $('tTitulo').textContent = c.titulo || 'Treinamento';
-  $('tSub').textContent = `${INFO.colaborador}${c.duracao_minutos ? ' · ' + c.duracao_minutos + ' min' : ''} · Nota mínima ${c.nota_minima}%`;
+  $('tSub').textContent = `${INFO.colaborador}${c.carga_horaria_min ? ' · carga horária ' + cargaTxt(c.carga_horaria_min) : ''} · Nota mínima ${c.nota_minima}%`;
   ver('vVideo', 2);
   pintaProgresso();
   const box = $('videoBox'); box.innerHTML = '';
@@ -207,13 +235,15 @@ function posAtual(){
 }
 function durAtual(){
   try{ if(player && player.getDuration) return Math.floor(player.getDuration()); if(mediaEl && isFinite(mediaEl.duration)) return Math.floor(mediaEl.duration); }catch(e){}
-  return (INFO.curso.duracao_minutos || 1) * 60;
+  return 0;      /* ainda não carregou: o servidor só usa a duração REAL do vídeo (nunca os minutos cadastrados) */
 }
 function pintaProgresso(){
-  const ref = (INFO.curso.duracao_minutos > 0 ? INFO.curso.duracao_minutos * 60 : durAtual()) || 1;
-  const pct = concluido ? 100 : Math.min(99, Math.round(assistidos * 100 / ref));
-  $('vbar').style.width = pct + '%'; $('vtxt').textContent = pct + '% assistido';
-  $('btnProva').disabled = !concluido;
+  const ref = durAtual();
+  const exige = INFO.curso.exige_video !== false;
+  const pct = concluido || !exige ? 100 : (ref > 0 ? Math.min(99, Math.max(pctServ, Math.round(assistidos * 100 / ref))) : pctServ);
+  $('vbar').style.width = pct + '%'; $('vtxt').textContent = exige ? pct + '% assistido' : 'Vídeo opcional';
+  $('vmsg').textContent = exige ? 'Assista até o final para liberar a avaliação' : 'Você já pode fazer a avaliação';
+  $('btnProva').disabled = !(concluido || !exige);
 }
 async function enviarProgresso(){
   if(enviando || !INFO || INFO.status === 'CONCLUIDO') return;
@@ -224,6 +254,7 @@ async function enviarProgresso(){
     if(r.ok){
       if(r.segundos != null && r.segundos < assistidos) assistidos = r.segundos;   // o servidor manda: não aceita avanço maior que o tempo real
       if(r.concluido) concluido = true;
+      if(r.percentual != null) pctServ = r.percentual;
       pintaProgresso();
     }else if(r.erro){ $('erroVideo').textContent = r.erro; $('erroVideo').classList.remove('hide'); }
   }catch(e){ /* sem internet: tenta de novo no próximo ciclo */ }
@@ -262,7 +293,7 @@ $('btnEnviar').onclick = async () => {
     if(!r.ok){ $('erroProva').textContent = r.erro; $('erroProva').classList.remove('hide'); return; }
     if(r.aprovado){
       const i = await rpc('trn_info', base()); if(i.ok) INFO = i;
-      $('rNotaOk').textContent = '✔ ' + Number(r.nota).toLocaleString('pt-BR') + '%'; mostrarCertificado(r.nota);
+      mostrarTermo();
     }else{
       $('rNotaNo').textContent = '✖ ' + Number(r.nota).toLocaleString('pt-BR') + '%';
       $('rMsgNo').textContent = `Você acertou ${r.acertos} de ${r.total}. A nota mínima é ${r.nota_minima}%. Você pode tentar de novo quantas vezes precisar.`;
@@ -272,23 +303,400 @@ $('btnEnviar').onclick = async () => {
 };
 $('btnTentar').onclick = () => abrirProva();
 
-/* ---------- 4. Certificado ---------- */
+/* ---------- 4. Termo de participação e certificado ---------- */
 function somaMeses(iso, m){ const d = new Date(String(iso).slice(0, 10) + 'T12:00:00'); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0, 10); }
+const hojeISO = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);   /* dia de São Paulo */
+const linhasConteudo = t => String(t || '').split(/\r?\n/).map(x => x.replace(/^[\s•\-–*✔✓]+/, '').trim()).filter(Boolean);
+function blocoInstrutor(cu){
+  return cu.instrutor_nome ? `<div><b>Instrutor responsável:</b> ${esc(cu.instrutor_nome)}${cu.instrutor_cargo ? `<br><span style="color:#64748b;font-size:12.5px">${esc(cu.instrutor_cargo)}</span>` : ''}</div>` : '';
+}
+function mostrarTermo(){
+  const cu = INFO.curso, ch = cargaTxt(cu.carga_horaria_min), cont = linhasConteudo(cu.conteudo_programatico);
+  clearInterval(tickTimer); clearInterval(sendTimer); tickTimer = sendTimer = null;
+  $('termoCorpo').innerHTML = `
+    <div class="th">${cu.norma ? `<span class="tg">${esc(cu.norma)}</span>` : ''}<h1>${esc(cu.titulo)}</h1>
+      <div class="dd"><div><small>Data de realização:</small><b>${dataBR(hojeISO())}</b></div>${ch ? `<div><small>Carga horária:</small><b>${esc(ch)}</b></div>` : ''}</div></div>
+    <div class="tb"><div><b>Participante:</b> ${esc(INFO.colaborador)}</div>
+      ${INFO.funcao || INFO.local ? `<div><b>Cargo / Setor:</b> ${esc([INFO.funcao, INFO.local].filter(Boolean).join(' — '))}</div>` : ''}
+      ${blocoInstrutor(cu)}</div>
+    ${cont.length ? `<div class="tc">CONTEÚDO PROGRAMÁTICO MINISTRADO</div><ul class="tl">${cont.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <div class="tt"><b style="display:block;margin-bottom:8px">📋 Termo de Participação e Aproveitamento</b>
+      <label><input type="checkbox" id="chkTermo"><span>Declaro que assisti integralmente ao treinamento acima especificado${ch ? ` (carga horária de <b>${esc(ch)}</b>)` : ''}, compreendi as orientações e medidas preventivas apresentadas e estou apto(a) a aplicá-las em minhas atividades.</span></label></div>`;
+  $('chkTermo').onchange = () => { $('btnTermoAssinar').disabled = !$('chkTermo').checked; };
+  $('btnTermoAssinar').disabled = true; $('erroTermo').classList.add('hide');
+  ver('vTermo', 4);
+}
+$('btnTermoVoltar').onclick = () => { ver('vVideo', 2); };
+$('btnTermoAssinar').onclick = async () => {
+  $('btnTermoAssinar').disabled = true; $('erroTermo').classList.add('hide');
+  try{
+    const r = await rpc('trn_assinar_termo', { ...base(), p_aceite: $('chkTermo').checked });
+    if(!r.ok){ $('erroTermo').textContent = r.erro || 'Não foi possível assinar.'; $('erroTermo').classList.remove('hide'); $('btnTermoAssinar').disabled = false; return; }
+    const i = await rpc('trn_info', base()); if(i.ok) INFO = i;
+    mostrarCertificado();
+  }catch(e){ $('erroTermo').textContent = 'Falha de conexão: ' + e.message; $('erroTermo').classList.remove('hide'); $('btnTermoAssinar').disabled = false; }
+};
+const CERT_CSS = `#cert{--bg-paper:#FAF9F4;--border-navy:#141B2D;--gold-accent:#C59B27;--primary-blue:#0B4F8A;--text-dark:#141B2D;--text-muted:#526071;--box-bg:#F4F2E8;font-family:'Inter',sans-serif}
+:where(#cert) *{box-sizing:border-box;margin:0;padding:0}
+#cert .certificate-wrapper {
+      width: 297mm;
+      height: 210mm;
+      background-color: var(--bg-paper);
+      padding: 8mm;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      position: relative;
+      display: flex;
+    }#cert .outer-frame {
+      width: 100%;
+      height: 100%;
+      border: 2px solid var(--border-navy);
+      padding: 3.5mm;
+      position: relative;
+      display: flex;
+    }#cert .inner-frame {
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--gold-accent);
+      position: relative;
+      padding: 12mm 18mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+    }#cert .corner-box {
+      position: absolute;
+      top: -1px;
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid var(--gold-accent);
+      background-color: var(--bg-paper);
+      z-index: 2;
+    }#cert .corner-box.left { left: -1px; }#cert .corner-box.right { right: -1px; }#cert .watermark {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 340px;
+      height: 380px;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+    }#cert .header {
+      text-align: center;
+      z-index: 1;
+      margin-top: 2mm;
+    }#cert .logo-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 4px;
+    }#cert .logo-top-text {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary-blue);
+      letter-spacing: 0.5px;
+    }#cert .logo-subtitle {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }#cert .title {
+      font-family: 'Cinzel', serif;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: 1.5px;
+      text-align: center;
+      z-index: 1;
+      margin-top: 2mm;
+    }#cert .intro-text {
+      font-size: 15.5px;
+      color: #334155;
+      text-align: center;
+      line-height: 1.5;
+      max-width: 720px;
+      z-index: 1;
+    }#cert .highlight-box {
+      width: 82%;
+      background-color: rgba(244, 242, 232, 0.85);
+      border: 1.2px dashed var(--gold-accent);
+      border-radius: 6px;
+      padding: 20px 28px;
+      text-align: center;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }#cert .participant-name {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--primary-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding-bottom: 6px;
+      border-bottom: 3.5px solid var(--border-navy);
+      width: 78%;
+      margin-bottom: 8px;
+    }#cert .participant-doc {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }#cert .course-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-dark);
+      text-transform: uppercase;
+      line-height: 1.4;
+      max-width: 720px;
+    }#cert .legal-text {
+      font-size: 12.5px;
+      font-style: italic;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+      max-width: 780px;
+      z-index: 1;
+    }#cert .legal-text strong {
+      font-weight: 700;
+      color: #475569;
+    }#cert .footer {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 1.15fr 1.05fr;
+      align-items: end;
+      gap: 20px;
+      z-index: 1;
+      margin-top: 4mm;
+    }#cert .details-block {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      text-align: left;
+    }#cert .details-block strong {
+      color: var(--text-dark);
+      font-weight: 700;
+    }#cert .footer-logo {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-bottom: 2px;
+    }#cert .signature-block {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }#cert .signature-svg {
+      width: 185px;
+      height: 36px;
+      margin-bottom: 2px;
+      display: block;
+    }#cert .signature-line {
+      width: 100%;
+      border-top: 1.2px solid #7A8B9E;
+      margin-bottom: 6px;
+    }#cert .signature-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0F172A;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      margin-bottom: 2px;
+    }#cert .signature-role {
+      font-size: 10.2px;
+      color: #1E293B;
+      font-weight: 400;
+      line-height: 1.25;
+    }
+
+    
+#cert .cxvp{width:100%;overflow:hidden;position:relative}
+#cert .cxvp .certificate-wrapper{transform:scale(var(--s,1));transform-origin:top left}
+#cert .cx-sel{position:absolute;left:0;right:0;bottom:2.2mm;text-align:center;font:6.5px/1.3 ui-monospace,Consolas,monospace;color:#7a8794;z-index:2;padding:0 14mm;word-break:break-all}
+@media print{
+  #cert .cxvp{height:auto !important;overflow:visible}
+  #cert .cxvp .certificate-wrapper{transform:none !important;box-shadow:none;margin:0}
+  @page{size:A4 landscape;margin:0}
+}
+`;
+function certHTML(d){ return `<div class="cxvp" id="cxvp"><div class="certificate-wrapper">
+    <div class="outer-frame">
+      <div class="inner-frame">
+        
+        <!-- Ornamentos dos cantos superiores -->
+        <div class="corner-box left"></div>
+        <div class="corner-box right"></div>
+
+        <!-- Marca d'água central (Escudo Bicolor Suave) -->
+        <svg class="watermark" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M100 10L25 42V105C25 158 57 205 100 220C143 205 175 158 175 105V42L100 10Z" fill="#EFECE0"/>
+          <path d="M100 26L160 51V105C160 148 134 187 100 200V26Z" fill="#FAF9F4"/>
+        </svg>
+
+        <!-- Cabeçalho -->
+        <div class="header">
+          <div class="logo-top">
+            <!-- Ícone Maleta Médica / SST -->
+            <svg width="26" height="24" viewBox="0 0 28 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9 5V3C9 1.89543 9.89543 1 11 1H17C18.1046 1 19 1.89543 19 3V5" stroke="#0B4F8A" stroke-width="2.2"/>
+              <rect x="2" y="5" width="24" height="19" rx="3" fill="#0B4F8A"/>
+              <path d="M14 10V19M9.5 14.5H18.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <span class="logo-top-text">GRUPO GLOBAL</span>
+          </div>
+          <div class="logo-subtitle">SST - SAÚDE E SEGURANÇA NO TRABALHO</div>
+        </div>
+
+        <!-- Título -->
+        <div class="title">CERTIFICADO DE CAPACITAÇÃO</div>
+
+        <!-- Texto Introdutório -->
+        <div class="intro-text">
+          Certificamos para os devidos fins que o(a) colaborador(a) qualificado(a) abaixo participou e<br>
+          concluiu com aproveitamento satisfatório o treinamento mensal obrigatório em SST:
+        </div>
+
+        <!-- Caixa Pontilhada de Destaque -->
+        <div class="highlight-box">
+          <div class="participant-name">${esc(d.nome)}</div>
+          <div class="participant-doc">Documento (RG/CPF): ${esc(d.cpf)}</div>
+          <div class="course-title">
+            ${esc(d.tema)}
+          </div>
+        </div>
+
+        <!-- Embasamento Legal -->
+        <div class="legal-text">
+          Realizado em estrito cumprimento à <strong>Resolução nº 98, de 20 de Abril de 2012 do Conselho Superior da Justiça Trabalho (CSJT)</strong>,<br>
+          atendendo à obrigatoriedade de capacitação mensal em prevenção de acidentes e segurança laboral dentro da jornada de trabalho.
+        </div>
+
+        <!-- Rodapé -->
+        <div class="footer">
+          
+          <!-- Informações do Evento -->
+          <div class="details-block">
+            <div><strong>Carga Horária:</strong> ${esc(d.carga)}</div>
+            <div><strong>Período:</strong> ${esc(d.periodo)}</div>
+            <div><strong>Local:</strong> ${esc(d.local)}</div>
+          </div>
+
+          <!-- Logo Grupo Global Inferior -->
+          <div class="footer-logo">
+            <svg width="160" height="60" viewBox="0 0 260 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Arco fino externo concêntrico ao G -->
+              <path d="M 73 29 A 35.5 35.5 0 1 0 73 75" stroke="#081D58" stroke-width="2.6" stroke-linecap="butt"/>
+              
+              <!-- Letra "G" estilizada -->
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M 69.2 33.4 C 63.7 27.6 55.5 24 46 24 C 29.4 24 16 36.5 16 52 C 16 67.5 29.4 80 46 80 C 57.5 80 67.2 74.1 72.1 65.2 L 72.1 48.5 L 45.5 48.5 L 45.5 56.8 L 62.6 56.8 C 60.4 64.9 53.9 70.6 46 70.6 C 35.2 70.6 26.5 62.3 26.5 52 C 26.5 41.7 35.2 33.4 46 33.4 C 52.3 33.4 57.9 36.1 61.5 40.3 L 69.2 33.4 Z" fill="#081D58"/>
+
+              <!-- Haste vertical do "l" -->
+              <rect x="78.5" y="24.5" width="9.8" height="53" fill="#081D58"/>
+
+              <!-- Letra "o" -->
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M 114.5 39.5 C 102.5 39.5 93.5 47.8 93.5 59 C 93.5 70.2 102.5 78.5 114.5 78.5 C 126.5 78.5 135.5 70.2 135.5 59 C 135.5 47.8 126.5 39.5 114.5 39.5 Z M 114.5 47.8 C 121.2 47.8 125.8 52.5 125.8 59 C 125.8 65.5 121.2 70.2 114.5 70.2 C 107.8 70.2 103.2 65.5 103.2 59 C 103.2 52.5 107.8 47.8 114.5 47.8 Z" fill="#081D58"/>
+
+              <!-- Letra "b" -->
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M 141.5 24.5 L 151.3 24.5 L 151.3 44.8 C 154.2 41.4 158.8 39.5 164.2 39.5 C 175.2 39.5 183.5 47.8 183.5 59 C 183.5 70.2 175.2 78.5 164.2 78.5 C 158.6 78.5 154 76.5 151.3 73.1 L 151.3 77.5 L 141.5 77.5 L 141.5 24.5 Z M 162.5 47.8 C 155.8 47.8 151.3 52.5 151.3 59 C 151.3 65.5 155.8 70.2 162.5 70.2 C 169.2 70.2 173.8 65.5 173.8 59 C 173.8 52.5 169.2 47.8 162.5 47.8 Z" fill="#081D58"/>
+
+              <!-- Letra "a" -->
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M 227 39.5 L 227 77.5 L 217.2 77.5 L 217.2 73.1 C 214.5 76.5 209.9 78.5 204.3 78.5 C 193.3 78.5 185 70.2 185 59 C 185 47.8 193.3 39.5 204.3 39.5 C 209.7 39.5 214.3 41.4 217.2 44.8 L 217.2 39.5 L 227 39.5 Z M 206 47.8 C 199.3 47.8 194.7 52.5 194.7 59 C 194.7 65.5 199.3 70.2 206 70.2 C 212.7 70.2 217.2 65.5 217.2 59 C 217.2 52.5 212.7 47.8 206 47.8 Z" fill="#081D58"/>
+
+              <!-- Haste vertical final do "l" -->
+              <rect x="234.5" y="24.5" width="9.8" height="53" fill="#081D58"/>
+
+              <!-- Palavra "Grupo" em cinza grafite posicionada exatamente acima de "bal" -->
+              <text x="176" y="26" fill="#3B3E45" font-family="'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="18.5" font-weight="700" letter-spacing="-0.4">Grupo</text>
+            </svg>
+          </div>
+
+          <!-- Assinatura Instrutor / TST (Traço caligráfico vetorizado idêntico à imagem) -->
+          <div class="signature-block">
+            <svg class="signature-svg" viewBox="0 0 360 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g stroke="#2F343D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <!-- "A" inicial de Angelica -->
+                <path d="M 18 54 C 24 53, 31 44, 38 29 C 43 18, 48 11, 50 10 C 49 20, 46 37, 45 53"/>
+                <path d="M 27 39 C 34 38, 43 36, 51 35"/>
+                
+                <!-- "ngelica" -->
+                <path d="M 48 48 C 51 40, 54 36, 56 36 C 58 36, 57 45, 56 48 C 59 41, 63 36, 65 36 C 67 36, 65 46, 67 48 C 69 49, 71 47, 73 44"/>
+                <path d="M 82 38 C 79 35, 74 37, 73 43 C 72 47, 75 49, 78 47 C 81 45, 83 40, 84 37 C 82 47, 79 62, 74 66 C 70 69, 67 66, 69 61 C 71 56, 78 51, 86 46"/>
+                <path d="M 86 45 C 91 44, 95 40, 94 37 C 93 35, 89 37, 88 42 C 87 47, 90 49, 95 47"/>
+                <path d="M 95 47 C 101 41, 108 23, 110 14 C 111 11, 109 11, 107 16 C 104 26, 101 42, 102 47 C 103 49, 106 48, 109 44"/>
+                <path d="M 109 44 C 111 40, 112 37, 113 37 C 112 42, 111 47, 113 48 C 115 49, 117 47, 119 44"/>
+                <circle cx="115.5" cy="29.5" r="1.4" fill="#2F343D" stroke="none"/>
+                <path d="M 127 38 C 124 36, 120 38, 119 43 C 118 47, 121 49, 126 47"/>
+                <path d="M 136 38 C 133 36, 128 38, 127 43 C 126 47, 129 49, 132 47 C 135 45, 137 40, 138 37 C 137 42, 136 47, 138 48 C 140 49, 143 46, 145 43"/>
+
+                <!-- "de" menor no meio -->
+                <path d="M 157 40 C 154 38, 151 40, 150 44 C 149 47, 151 49, 154 47 C 157 45, 161 32, 163 26 C 161 34, 158 44, 159 47 C 160 49, 163 47, 166 44"/>
+                <path d="M 165 45 C 169 44, 172 41, 171 39 C 170 37, 167 39, 166 43 C 165 47, 168 49, 172 46"/>
+
+                <!-- "Moraes" -->
+                <path d="M 183 31 C 184 22, 188 14, 191 12 C 190 23, 186 43, 185 52 C 189 41, 196 22, 202 12 C 200 24, 198 40, 199 47 C 200 49, 203 47, 205 44"/>
+                <path d="M 212 37 C 208 37, 205 41, 205 45 C 205 48, 208 49, 211 48 C 214 46, 216 41, 214 38 C 213 36, 211 37, 211 39 C 212 41, 215 41, 218 40"/>
+                <path d="M 218 40 C 220 38, 221 36, 222 36 C 223 37, 225 38, 226 37 C 225 42, 224 47, 226 48 C 228 49, 230 47, 232 44"/>
+                <path d="M 240 38 C 237 36, 233 38, 232 43 C 231 47, 234 49, 237 47 C 239 45, 241 40, 242 37 C 241 42, 240 47, 242 48 C 244 49, 246 47, 248 44"/>
+                <path d="M 248 45 C 253 44, 256 40, 255 37 C 254 35, 250 37, 249 42 C 248 47, 251 49, 256 46"/>
+                <path d="M 256 46 C 259 43, 262 39, 263 36 C 265 39, 267 43, 266 46 C 265 49, 261 49, 260 47"/>
+
+                <!-- "Alves" -->
+                <path d="M 277 53 C 283 52, 290 43, 297 28 C 302 17, 307 11, 309 10 C 308 20, 305 37, 304 52"/>
+                <path d="M 286 38 C 293 37, 302 35, 310 34"/>
+                <path d="M 307 47 C 313 41, 320 23, 322 14 C 323 11, 321 11, 319 16 C 316 26, 313 42, 314 47 C 315 49, 318 47, 320 44"/>
+                <path d="M 320 44 C 322 40, 324 37, 325 37 C 325 41, 324 47, 326 48 C 328 48, 331 43, 333 38 C 334 39, 335 40, 337 40"/>
+                <path d="M 336 44 C 340 43, 343 40, 342 37 C 341 35, 337 37, 336 42 C 335 47, 338 49, 343 46"/>
+                <path d="M 343 46 C 346 43, 349 39, 350 36 C 352 39, 354 43, 353 46 C 352 49, 348 49, 347 47"/>
+              </g>
+            </svg>
+            <div class="signature-line"></div>
+            <div class="signature-name">ANGÉLICA DE MORAES ALVES</div>
+            <div class="signature-role">
+              Téc. Segurança do Trabalho<br>
+              REGISTRO:0111299
+            </div>
+          </div>
+
+          <!-- Assinatura Participante -->
+          <div class="signature-block">
+            <div class="signature-line"></div>
+            <div class="signature-name">PARTICIPANTE</div>
+            <div class="signature-role">Assinado eletronicamente<br>${esc(d.assinadoEm)}</div>
+          </div>
+
+        </div>
+
+      <div class="cx-sel">Código ${esc(d.codigo)} · Selo SHA-256: ${esc(d.hash)}</div>
+      </div>
+    </div>
+  </div></div>`; }
+(function(){ const st = document.createElement('style'); st.textContent = CERT_CSS; document.head.appendChild(st); })();
+const cpfFmt = v => { const d = String(v || '').replace(/\D/g, ''); return d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : (d ? d : '***.***.***-' + (INFO && INFO.cpf_final ? INFO.cpf_final : '')); };
+const dataExtenso = iso => new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+function fitCert(){
+  const vp = $('cxvp'); if(!vp) return;
+  const s = Math.min(1, vp.parentElement.clientWidth / 1122.5);
+  vp.style.setProperty('--s', s); vp.style.height = (793.7 * s) + 'px';
+}
+window.addEventListener('resize', fitCert);
+window.addEventListener('beforeprint', () => { const vp = $('cxvp'); if(vp){ vp.style.height = 'auto'; } });
+window.addEventListener('afterprint', fitCert);
 function mostrarCertificado(nota){
   const c = INFO.certificado || {}, cu = INFO.curso;
   const nt = nota != null ? nota : INFO.nota_final;
   $('rNotaOk').textContent = '✔ ' + Number(nt).toLocaleString('pt-BR') + '%';
-  const val = cu.validade_meses ? `Validade: ${dataBR(somaMeses(c.data_conclusao, cu.validade_meses))}` : 'Sem prazo de validade';
-  $('cert').innerHTML = `
-    <h2>CERTIFICADO DE TREINAMENTO</h2>
-    <p style="margin-top:12px">Certificamos que</p>
-    <div class="n">${esc(INFO.colaborador)}</div>
-    <p>CPF final ${esc(INFO.cpf_final)}, concluiu o treinamento <b>${esc(cu.titulo)}</b>${cu.duracao_minutos ? ` (carga horária: ${esc(cu.duracao_minutos)} min)` : ''}, com aproveitamento de <b>${Number(nt).toLocaleString('pt-BR')}%</b>, em <b>${dataBR(c.data_conclusao)}</b>.</p>
-    <p>${esc(val)}</p>
-    <div class="selo"><b>Assinado eletronicamente</b> pelo participante (link individual + CPF) · IP ${esc(c.ip || '—')}<br>
-    <b>Código:</b> ${esc(c.codigo || '—')}<br><b>Selo SHA-256:</b> ${esc(c.hash || '—')}</div>`;
+  const carga = (cargaTxt(cu.carga_horaria_min) || '—').replace(/^(\d+) horas?$/, (m, n) => n + (n === '1' ? ' Hora' : ' Horas'));
+  $('cert').innerHTML = certHTML({
+    nome: INFO.colaborador, cpf: cpfFmt(INFO.cpf), tema: cu.titulo, carga,
+    periodo: dataExtenso(c.data_conclusao), local: INFO.local || '—',
+    assinadoEm: c.termo_aceito_em ? new Date(c.termo_aceito_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).replace(',', ' às') : '',
+    codigo: c.codigo || '—', hash: c.hash || '—' });
   clearInterval(tickTimer); clearInterval(sendTimer); tickTimer = sendTimer = null;
   ver('vAprovado', 4);
+  fitCert(); setTimeout(fitCert, 150);
   [...$('passos').children].forEach(e => e.className = 'ok');
 }
 $('btnImprimir').onclick = () => window.print();
