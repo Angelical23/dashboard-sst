@@ -1499,7 +1499,7 @@ function renderCursos(){
     if(c.validade_meses!=null) det.push(`Validade ${esc(c.validade_meses)} meses`);
     if(c.setor) det.push(esc(c.setor));
     const ativo=c.ativo!==false;
-    return `<article class="catalog-item"><div class="course-icon">📚</div><div class="catalog-item-main"><div class="catalog-course-head"><h3>${esc(c.titulo||'Curso sem título')}</h3><span class="catalog-status ${ativo?'':'inactive'}">${ativo?'● Ativo':'● Desativado'}</span></div><p>${det.join(' · ')||'—'}</p><div class="catalog-actions"><button class="btn ghost" onclick="sstap_newCourse('${esc(c.id)}')">✎ Editar curso e perguntas</button></div></div></article>`;
+    return `<article class="catalog-item"><div class="course-icon">📚</div><div class="catalog-item-main"><div class="catalog-course-head"><h3>${esc(c.titulo||'Curso sem título')}</h3><span class="catalog-status ${ativo?'':'inactive'}">${ativo?'● Ativo':'● Desativado'}</span></div><p>${det.join(' · ')||'—'}</p><div class="catalog-actions"><button class="btn ghost" onclick="sstap_newCourse('${esc(c.id)}')">✎ Editar curso e perguntas</button> <button class="btn ghost" style="color:#b91c1c;border-color:#fca5a5" onclick="sstap_excluirCurso('${esc(c.id)}')">🗑 Excluir curso</button></div></div></article>`;
   }).join('');
 }
 function sstap_termoRender(){
@@ -1577,6 +1577,28 @@ function sstap_exportCsv(){
   const blob=new Blob(['﻿'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='treinamentos_online.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
+
+/* ===== Excluir curso (apaga também as inscrições dos colaboradores nesse curso) ===== */
+async function sstap_excluirCurso(id){
+  const c=cursos.find(x=>String(x.id)===String(id)); if(!c) return;
+  if(typeof ehAdmin==='function' && !ehAdmin()){ sstap_toast('Somente administrador exclui cursos.'); return; }
+  const ins=insc.filter(r=>String(r.curso_id)===String(id)), conc=ins.filter(r=>String(r.status||'').toUpperCase()==='CONCLUIDO').length;
+  let msg=`Excluir o curso "${c.titulo}"?\n\nSerão apagados: o curso, as perguntas e ${ins.length} inscrição(ões) de colaboradores (com progresso, notas e links). Eles também saem dos indicadores.\n\nNão tem como desfazer.`;
+  if(conc) msg+=`\n\n⚠ ${conc} colaborador(es) já CONCLUIRAM este curso. Os certificados emitidos deixarão de existir no sistema.`;
+  if(!confirm(msg)) return;
+  if(conc){
+    const t=prompt(`Há ${conc} certificado(s) já emitido(s). Para confirmar, digite EXCLUIR:`);
+    if(String(t||'').trim().toUpperCase()!=='EXCLUIR'){ sstap_toast('Exclusão cancelada.'); return; }
+  }
+  try{
+    const { data, error } = await supabaseClient.rpc('sst_admin_excluir_curso',{ p_curso_id:id });
+    if(error) throw new Error(error.message);
+    if(typeof auditar==='function') auditar('excluiu', id, `Treinamento online — ${c.titulo} (${data.inscricoes} inscrição(ões), ${data.concluidos} concluída(s))`);
+    sstap_toast(`Curso excluído (${data.inscricoes} inscrição(ões) removida(s)).`);
+    await sstap_load(true);
+  }catch(e){ alert('Não foi possível excluir: '+(e.message||e)+'\n\nSe aparecer erro de função inexistente, rode o supabase_excluir_curso.sql no Supabase.'); }
+}
+window.sstap_excluirCurso=sstap_excluirCurso;
 
 /* ===== Novo curso / editar ===== */
 const $t = id => document.getElementById(id);
