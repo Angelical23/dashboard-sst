@@ -802,6 +802,46 @@
 .grupo.doc-oculto{opacity:.55;background:#f1f5f9;}
 .grupo.doc-oculto .btn-olho{background:#fef3c7;border-color:#f59e0b;color:#92400e;}
 .dica-olho{font-size:12.5px;color:#526173;margin:2px 0 10px;}
+
+  /* ---------- Início novo + assinar como responsável ---------- */
+  .mi-hd{display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid #e2e8f0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;flex:none;}
+  .mi-ham{all:unset;cursor:pointer;width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;color:#0b2a3a;flex:none;}
+  .mi-tt{flex:1;text-align:center;line-height:1.2;} .mi-tt b{display:block;font-size:15px;color:#0f172a;} .mi-tt small{font-size:11.5px;color:#64748b;}
+  .mi-on{font-size:12px;font-weight:700;color:#166534;background:#dcfce7;border:1px solid #86efac;border-radius:999px;padding:4px 10px;flex:none;} .mi-on::before{content:'● ';font-size:9px;} .mi-on.off{color:#991b1b;background:#fee2e2;border-color:#fca5a5;}
+  .mi-bd{gap:12px;padding-bottom:calc(24px + env(safe-area-inset-bottom));}
+  .mi-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(15,23,42,.06);}
+  .mi-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .mi-eb{font-size:11px;letter-spacing:.8px;font-weight:800;color:#047857;} .mi-sec{margin:4px 2px 0;color:#64748b;}
+  .mi-turno h2{margin:4px 0 2px;font-size:19px;color:#0f172a;} .mi-d,.d{font-size:12.5px;color:#64748b;}
+  .mi-ic{width:42px;height:42px;border-radius:50%;background:#ecfdf5;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;}
+  .mi-sl{margin-top:10px;} .mi-sl .mb-sel{background:#f1f5f9;height:38px;font-size:13.5px;}
+  .mi-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+  .mi-act{all:unset;box-sizing:border-box;cursor:pointer;border-radius:12px;min-height:62px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#fff;}
+  .mi-act b{font-size:15px;} .mi-act small{font-size:11.5px;opacity:.85;} .mi-act.g{background:#059669;} .mi-act.d{background:#1e293b;}
+  .mi-k3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .mi-k{all:unset;box-sizing:border-box;cursor:pointer;border-radius:14px;padding:11px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;background:#f0fdf4;border:1px solid #bbf7d0;}
+  .mi-k.r{background:#fef2f2;border-color:#fecaca;} .mi-k.a{background:#fffbeb;border-color:#fde68a;}
+  .mi-k b{font-size:24px;color:#0f172a;line-height:1.1;} .mi-k small{font-size:11.5px;font-weight:700;color:#475569;} .mi-k .ic{font-size:16px;}
+  .mi-resp{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;background:#fffbeb;border:1px solid #fcd34d;border-radius:14px;padding:12px;}
+  .mi-resp small{color:#92400e;}
+  .mi-box{background:#fef2f2;border:1px solid #fecaca;border-radius:16px;padding:12px;} .mi-bt{font-size:13.5px;font-weight:800;color:#b91c1c;margin-bottom:8px;}
+  .mi-pr{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #fee2e2;border-radius:12px;padding:10px;margin-bottom:8px;}
+  .mi-cl{all:unset;cursor:pointer;background:#dc2626;color:#fff;font-size:13px;font-weight:800;border-radius:10px;padding:10px 12px;flex:none;}
+  .mi-mais{all:unset;cursor:pointer;display:block;text-align:center;width:100%;font-size:13px;font-weight:700;color:#b91c1c;padding:4px 0;}
+  .mi-vt{all:unset;cursor:pointer;font-size:13px;font-weight:700;color:#047857;}
+  .mi-at,.mi-tr{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;}
+  .mi-at .ic{width:36px;height:36px;border-radius:10px;background:#ecfdf5;display:flex;align-items:center;justify-content:center;flex:none;}
+  .mi-tg{font-size:10.5px;font-weight:800;color:#047857;background:#d1fae5;border-radius:6px;padding:1px 7px;align-self:flex-start;}
+  .mi-li{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:11px;cursor:pointer;} .mi-li.on{border-color:#16a34a;background:#f0fdf4;}
+  .mi-li input{width:22px;height:22px;flex:none;accent-color:#16a34a;}
+  .mi-alerta{background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;color:#b91c1c;} .mi-alerta small{color:#7f1d1d;}
+  .mi-ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:12px;padding:14px;font-weight:700;}
+  .mi-sbg{position:absolute;inset:0;z-index:20;background:rgba(15,23,42,.55);display:none;align-items:flex-end;} .mi-sbg.on{display:flex;}
+  .mi-sheet{background:#fff;width:100%;max-height:86%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;} .mi-sheet h3{margin:0;font-size:17px;} .mi-sheet p{margin:0;}
+  .mi-ul{margin:0;padding-left:18px;font-size:13.5px;max-height:200px;overflow:auto;} .mi-ul li{padding:2px 0;} .mi-ul .d{display:block;}
+  .mi-pk{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #edf0f4;}
+  #mobPickLista{max-height:46vh;overflow:auto;}
+  .mi-bt2{display:flex;gap:10px;margin-top:6px;}
 </style>
 </head>
 <body>
@@ -4135,32 +4175,202 @@ async function mobRenderTrein(app){
     <div class="mb-chips" style="padding:0">${[['todos', 'Todos', L.length], ['PENDENTE', 'Pendentes', n('PENDENTE')], ['EM_ANDAMENTO', 'Em andamento', n('EM_ANDAMENTO')], ['CONCLUIDO', 'Concluídos', n('CONCLUIDO')], ['REPROVADO', 'Reprovados', n('REPROVADO')]].map(([k, t, c]) => `<button class="mb-chip${mobTrnFiltro === k ? ' on' : ''}" onclick="mobTrnFiltro='${k}';mobRender()">${t} ${c}</button>`).join('')}</div>
     ${lista.map(mobTrnLinha).join('') || '<div class="mb-vazio">Nenhum colaborador do seu time neste filtro.</div>'}`;
 }
-async function mobRenderInicio(app){
-  const base = mobAtivosLocal(), pend = base.filter(c => mobSituacao(c).pend).length;
-  app.innerHTML = `<div class="mb-top"><div><div class="mb-eyebrow">GESTÃO DE SEGURANÇA DO TRABALHO</div><h1>Início</h1></div><div class="mb-sub">Você acompanha ${mobPl(base.length, 'colaborador', 'colaboradores')}</div>${mobSelLocal()}</div>
-    <div class="mb-body"><div class="mb-kpis"><button class="mb-kpi" onclick="mobIrPend()"><span>Assinaturas pendentes</span><b style="color:#dc2626">${pend}</b></button>
-    <button class="mb-kpi" onclick="mobGo('trein')"><span>Treinamentos a concluir</span><b id="mobKA" style="color:#d97706">…</b></button>
-    <button class="mb-kpi" onclick="mobGo('trein')"><span>Treinamentos concluídos</span><b id="mobKC" style="color:#059669">…</b></button></div>
-    <div id="mobInTr"></div></div>`;
-  mobDecor();
-  await mobTrnCarregar(false);
-  if(mobTela !== 'inicio') return;
-  const ka = document.getElementById('mobKA'), kc = document.getElementById('mobKC'); if(!ka) return;
-  if(!mobTrn.ok){ ka.textContent = '—'; kc.textContent = '—'; return; }
-  mobTrnCurso = '';
-  const L = mobTrnLinhas();
-  ka.textContent = L.filter(x => x.st !== 'CONCLUIDO').length; kc.textContent = L.filter(x => x.st === 'CONCLUIDO').length;
-  document.getElementById('mobInTr').innerHTML = L.length ? '<div class="mb-eyebrow" style="color:#64748b;margin:6px 2px">TREINAMENTO EM DESTAQUE</div>' + mobTrnCartao(L) : '';
+/* ---- Início do App (layout novo) + Assinar como responsável (lote) ---- */
+let mobRespFichas = new Set(), mobRespOk = false, mobRespSel = new Set(), mobRespBusy = false;
+async function mobRespCarregar(){
+  try{ const f = await epiBuscarTudo('epi_fichas', 'colaborador_id,resp_em'); mobRespFichas = new Set(f.filter(x => x.resp_em).map(x => String(x.colaborador_id))); mobRespOk = true; }
+  catch(e){ mobRespOk = false; console.warn('fichas do responsável', e); }
 }
+function mobRespPend(){
+  return mobAtivosLocal().filter(c => { const f = epiResumo[String(c.id)]; return f && f.ass > 0 && !mobRespFichas.has(String(c.id)) && !docOculto(c, 'epi'); });
+}
+const mobAbre = (a)=> (a || '').split(' ').filter(Boolean).slice(0, 2).join(' ');
+const mobHoraBR = (iso)=> { try{ return new Date(iso).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; } };
+const mobDiaRot = (d)=> { if(!d) return ''; const h = mobHoje(); if(d === h) return 'Hoje'; const o = new Date(); o.setDate(o.getDate() - 1); if(d === o.toLocaleDateString('sv-SE')) return 'Ontem'; return epiDataBR(d); };
+let mobAtv = { itens:[], hoje:0, ok:false, quando:0 };
+async function mobAtvCarregar(forcar){
+  if(!forcar && mobAtv.ok && Date.now() - mobAtv.quando < 45000) return;
+  try{
+    const { data, error } = await supabaseClient.from('epi_entregas').select('id,colaborador_id,descricao,data_entrega,assinado_em').order('data_entrega', { ascending:false }).limit(120);
+    if(error) throw error;
+    const ativos = new Map(mobAtivosLocal().map(c => [String(c.id), c]));
+    const grupos = new Map(); let hoje = 0;
+    (data || []).forEach(r => {
+      const c = ativos.get(String(r.colaborador_id)); if(!c) return;
+      if(r.data_entrega === mobHoje()) hoje++;
+      const k = r.colaborador_id + '|' + r.data_entrega;
+      const g = grupos.get(k) || { c, dia:r.data_entrega, qtd:0, hora:'' };
+      g.qtd++; if(r.assinado_em && r.assinado_em > g.hora) g.hora = r.assinado_em; grupos.set(k, g);
+    });
+    const itens = [...grupos.values()].sort((a, b) => (b.hora || b.dia).localeCompare(a.hora || a.dia)).slice(0, 5);
+    mobAtv = { itens, hoje, ok:true, quando:Date.now() };
+  }catch(e){ mobAtv = { itens:[], hoje:0, ok:false, quando:0 }; console.warn('atividade recente', e); }
+}
+function mobCaVencendo(){
+  if(!epiCatDB) return null;
+  const lim = new Date(); lim.setDate(lim.getDate() + 60); const em60 = lim.toLocaleDateString('sv-SE');
+  return epiCatDB.filter(e => e.validade_ca && e.validade_ca < em60);
+}
+function mobCaLista(){
+  const L = mobCaVencendo() || [];
+  mobSheet(`<h3>C.A. vencendo ou vencido</h3>${L.length ? `<ul class="mi-ul">${L.map(e => `<li><b>${mobE(e.descricao)}</b><span class="d">C.A. ${mobE(e.ca || 'N/A')} · ${e.validade_ca < mobHoje() ? '⛔ vencido em ' : '⚠ vence em '}${mobE(epiDataBR(e.validade_ca))}</span></li>`).join('')}</ul>` : '<p class="d">Nenhum C.A. vencendo nos próximos 60 dias.</p>'}<button class="mb-btn g" onclick="mobSheetFechar()">Fechar</button>`);
+}
+function mobSheet(html){
+  let s = document.getElementById('mobSheet');
+  if(!s){ s = document.createElement('div'); s.id = 'mobSheet'; s.className = 'mi-sbg'; s.onclick = (e)=>{ if(e.target === s) mobSheetFechar(); }; document.getElementById('mobApp').appendChild(s); }
+  s.innerHTML = `<div class="mi-sheet">${html}</div>`; s.classList.add('on');
+}
+function mobSheetFechar(){ const s = document.getElementById('mobSheet'); if(s) s.classList.remove('on'); }
+window.mobCaLista = mobCaLista; window.mobSheetFechar = mobSheetFechar;
+
+/* escolher o colaborador para "Entregar EPI" / "Nova OS" */
+let mobPickTipo = 'epi';
+function mobPicker(tipo){
+  mobPickTipo = tipo;
+  mobSheet(`<h3>${tipo === 'epi' ? 'Entregar EPI — quem recebe?' : 'Nova OS — quem assina?'}</h3><input class="mb-in" id="mobPickBusca" type="search" placeholder="Buscar pelo nome" autocomplete="off" oninput="mobPickLista()"><div id="mobPickLista"></div><button class="mb-btn g" style="margin-top:10px" onclick="mobSheetFechar()">Cancelar</button>`);
+  mobPickLista();
+}
+function mobPickLista(){
+  const el = document.getElementById('mobPickLista'); if(!el) return;
+  const t = normalizarTexto((document.getElementById('mobPickBusca') || {}).value || '');
+  let base = mobAtivosLocal();
+  if(mobPickTipo === 'os') base = base.filter(c => mobSituacao(c).docs.os.k === 'pend');
+  const L = base.filter(c => !t || normalizarTexto(c.nome).includes(t)).slice(0, 40);
+  el.innerHTML = L.map(c => `<button class="mi-pk" onclick="mobPickEscolher('${c.id}')"><span class="mb-av">${mobE(iniciais(c.nome))}</span><span class="mb-info"><b>${mobE(c.nome)}</b><small>${mobE(c.local || '-')}${c.funcao ? ' · ' + mobE(c.funcao) : ''}</small></span></button>`).join('') || `<div class="mb-vazio">${mobPickTipo === 'os' ? 'Nenhum colaborador com OS pendente.' : 'Nenhum colaborador encontrado.'}</div>`;
+}
+async function mobPickEscolher(id){
+  mobSheetFechar();
+  mobColab = colaboradores.find(c => String(c.id) === String(id)); if(!mobColab) return;
+  mobOrigem = 'inicio'; mobResp = null; mobFila = []; mobFilaTotal = 0;
+  await epiDetectar();
+  if(!(await mobCarregarItens())) return;
+  await mobCarregarResp();
+  if(mobPickTipo === 'epi'){ mobIrNova(); } else { mobTela = 'ficha'; await mobIrAssinarDoc('os'); }
+}
+window.mobPicker = mobPicker; window.mobPickLista = mobPickLista; window.mobPickEscolher = mobPickEscolher;
+async function mobColetarOs(id){ mobPickTipo = 'os'; await mobPickEscolher(id); }
+window.mobColetarOs = mobColetarOs;
+
+function mobRenderInicio(app, sem){
+  const nome = mobAbre(epiNomeUsuario()) || 'Olá';
+  const pendOs = mobAtivosLocal().filter(c => mobSituacao(c).docs.os.k === 'pend');
+  const respN = mobRespPend().length, ca = mobCaVencendo();
+  const online = navigator.onLine;
+  const ult = mobAtv.itens;
+  app.innerHTML = `<div class="mi-hd"><button class="mi-ham" aria-label="Abrir menu" onclick="mobDrwAbrir()">☰</button><div class="mi-tt"><b>Início / Dashboard</b><small>Gestão de Segurança do Trabalho</small></div><span class="mi-on${online ? '' : ' off'}" id="mobOn">${online ? 'Online' : 'Offline'}</span></div>
+  <div class="mb-body mi-bd">
+    <div class="mi-card mi-turno"><div class="mi-row"><div><div class="mi-eb">TURNO OPERACIONAL ATIVO</div><h2>Olá, ${mobE(nome)}!</h2><div class="mi-d">Pronto para registros em campo • NR-01 &amp; NR-06</div></div><span class="mi-ic">🛡️</span></div>
+      <div class="mi-sl">${mobSelLocal()}</div>
+      <div class="mi-acts"><button class="mi-act g" onclick="mobPicker('epi')"><b>⊕ Entregar EPI</b><small>Ficha NR-06</small></button><button class="mi-act d" onclick="mobPicker('os')"><b>✎ Nova OS</b><small>Assinatura NR-01</small></button></div></div>
+    <div class="mi-eb mi-sec">RESUMO DE CAMPO</div>
+    <div class="mi-k3"><div class="mi-k"><span class="ic g">📦</span><b>${mobAtv.ok ? mobAtv.hoje : '…'}</b><small>Entregas Hoje</small></div>
+      <button class="mi-k r" onclick="mobGo('pend')"><span class="ic r">📄</span><b style="color:#dc2626">${mobResumoOk ? pendOs.length : '…'}</b><small>OS Pendentes</small></button>
+      <button class="mi-k a" onclick="mobCaLista()"><span class="ic a">⚠️</span><b style="color:#d97706">${ca ? ca.length : '—'}</b><small>C.A. Vencendo</small></button></div>
+    ${respN ? `<button class="mi-resp" onclick="mobGo('resp')"><span>✍️</span><span class="mb-info"><b>${respN} ${respN === 1 ? 'ficha aguarda' : 'fichas aguardam'} sua assinatura</b><small>Responsável Legal pela Entrega — toque para assinar</small></span>${MOB_SVG.seta}</button>` : ''}
+    ${pendOs.length ? `<div class="mi-box"><div class="mi-bt">⚠ Colaboradores com OS Pendente (${pendOs.length})</div>${pendOs.slice(0, 4).map(c => `<div class="mi-pr"><span class="mb-info"><b>${mobE(c.nome)}</b><small>${mobE(c.funcao || c.local || '-')}</small></span><button class="mi-cl" onclick="mobColetarOs('${c.id}')">Coletar OS</button></div>`).join('')}${pendOs.length > 4 ? `<button class="mi-mais" onclick="mobGo('pend')">Ver mais ${pendOs.length - 4}</button>` : ''}</div>` : ''}
+    <div class="mi-row mi-sec"><div class="mi-eb">ATIVIDADE RECENTE</div><button class="mi-vt" onclick="mobGo('lista')">Ver todos</button></div>
+    ${ult.length ? ult.map(g => `<button class="mi-at" onclick="mobOrigem='inicio';mobAbrirFicha('${g.c.id}')"><span class="ic">🛡️</span><span class="mb-info"><span class="mi-tg">NR-06 EPI</span><small>${mobDiaRot(g.dia)}${g.hora ? ' às ' + mobHoraBR(g.hora) : ''}</small><b>${mobE(g.c.nome)}</b><small>${g.qtd} ${g.qtd === 1 ? 'item entregue' : 'itens entregues'}</small></span>${MOB_SVG.seta}</button>`).join('') : `<div class="mb-vazio">${mobAtv.ok ? 'Nenhuma entrega registrada ainda.' : 'Carregando…'}</div>`}
+    <button class="mi-tr" onclick="mobGo('trein')"><span class="mb-info"><b>🎓 Treinamentos</b><small id="mobTrTxt">carregando…</small></span>${MOB_SVG.seta}</button>
+  </div>`;
+  if(!sem) mobInicioDepois();
+}
+async function mobInicioDepois(){
+  if(!mobRespOk) { await mobRespCarregar(); if(mobTela === 'inicio') mobInicioAtualizar(); }
+  await mobAtvCarregar(true); if(mobTela !== 'inicio') return; mobInicioAtualizar();
+  await mobTrnCarregar(false); if(mobTela !== 'inicio') return;
+  const t = document.getElementById('mobTrTxt'); if(!t) return;
+  if(!mobTrn.ok){ t.textContent = 'Toque para abrir'; return; }
+  mobTrnCurso = ''; const L = mobTrnLinhas();
+  t.textContent = `${L.filter(x => x.st !== 'CONCLUIDO').length} a concluir · ${L.filter(x => x.st === 'CONCLUIDO').length} concluídos`;
+}
+function mobInicioAtualizar(){ const app = document.getElementById('mobApp'); if(!app || mobTela !== 'inicio') return; const sc = (app.querySelector('.mb-body') || {}).scrollTop || 0; mobRenderInicio(app, true); const b = app.querySelector('.mb-body'); if(b) b.scrollTop = sc; }
+window.addEventListener('online', ()=>{ const e = document.getElementById('mobOn'); if(e){ e.textContent = 'Online'; e.classList.remove('off'); } });
+window.addEventListener('offline', ()=>{ const e = document.getElementById('mobOn'); if(e){ e.textContent = 'Offline'; e.classList.add('off'); } });
+
+/* ---- link do Portal do colaborador (primeiro acesso) enviado pelo App ---- */
+let mobPortalBusy = false;
+async function mobPortalLinkUrl(){
+  const id = String(mobColab.id);
+  const r = await supabaseClient.rpc(ehAdmin() ? 'sst_admin_portal_link' : 'sst_lider_portal_link', ehAdmin() ? { p_colaborador_id:id, p_reemitir:false } : { p_colaborador_id:id });
+  if(r.error) throw r.error;
+  return ptUrl(r.data.token);
+}
+async function mobPortalNumero(){
+  try{ const { data } = await supabaseClient.from('colaborador_whatsapp').select('whatsapp').eq('colaborador_id', String(mobColab.id)).maybeSingle(); return (data && data.whatsapp) || ''; }catch(e){ return ''; }
+}
+async function mobPortalEnviar(){
+  if(mobPortalBusy) return; mobPortalBusy = true;
+  try{
+    const url = await mobPortalLinkUrl(), num = await mobPortalNumero();
+    auditar('portal_link_enviar', mobColab.id, `${mobColab.nome} — link do portal enviado pelo App${num ? ' (WhatsApp)' : ' (WhatsApp, sem número cadastrado)'}`);
+    const w = window.open('https://wa.me/' + (num || '') + '?text=' + encodeURIComponent(ptMsg(mobColab, url)), '_blank');
+    if(!w) toast('O celular bloqueou a abertura do WhatsApp. Use "Copiar link".', 6000);
+    else if(!num) toast('Sem WhatsApp cadastrado: escolha o contato dentro do WhatsApp.', 6000);
+  }catch(err){ toast('Não foi possível gerar o link: ' + ((err && err.message) || err) + ' (rode o supabase_lider_portal_link.sql)', 8000); }
+  finally{ mobPortalBusy = false; }
+}
+async function mobPortalCopiar(){
+  if(mobPortalBusy) return; mobPortalBusy = true;
+  try{
+    const url = await mobPortalLinkUrl();
+    try{ await navigator.clipboard.writeText(url); toast('Link copiado.'); }catch(e){ window.prompt('Copie o link:', url); }
+    auditar('portal_link_copiar', mobColab.id, `${mobColab.nome} — link do portal copiado pelo App`);
+  }catch(err){ toast('Não foi possível gerar o link: ' + ((err && err.message) || err), 8000); }
+  finally{ mobPortalBusy = false; }
+}
+window.mobPortalEnviar = mobPortalEnviar; window.mobPortalCopiar = mobPortalCopiar;
+/* ---- Assinar como Responsável Legal (por colaborador ou em lote) ---- */
+async function mobRenderResp(app){
+  await carregarMinhaAssin(false);
+  if(!mobRespOk) await mobRespCarregar();
+  if(mobTela !== 'resp') return;
+  const tem = !!(minhaAssin && minhaAssin.img), L = mobRespPend();
+  mobRespSel = new Set([...mobRespSel].filter(id => L.some(c => String(c.id) === id)));
+  const todos = L.length && L.every(c => mobRespSel.has(String(c.id)));
+  const n = mobRespSel.size;
+  app.innerHTML = `<div class="mb-top"><div><div class="mb-eyebrow">GESTÃO DE SEGURANÇA DO TRABALHO</div><h1>Assinar como responsável</h1></div><div class="mb-sub">Responsável Legal pela Entrega do EPI</div>${mobSelLocal()}</div>
+  <div class="mb-body">
+    ${tem ? `<div class="mi-card mi-me"><div class="mi-row"><span class="mb-info"><b>${mobE(minhaAssin.nome || epiNomeUsuario())}</b><small>${mobE(minhaAssin.cargo || 'Responsável')} · assinatura cadastrada ✔</small></span><img src="${minhaAssin.img}" alt="Minha assinatura" style="height:40px;max-width:110px"></div></div>`
+      : `<div class="mi-alerta"><b>Cadastre a sua assinatura</b><small>Sem ela, não dá para assinar as fichas como Responsável Legal.</small><button class="mb-btn p sm" onclick="mobVoltarPara='resp';mobIrMinha()">✍️ Cadastrar minha assinatura</button></div>`}
+    ${mobRespOk ? '' : '<div class="mb-aviso">Não foi possível conferir quais fichas já foram assinadas. Atualize a tela.</div>'}
+    ${L.length ? `<div class="mi-row"><span class="mb-sub" style="color:#475569">${L.length} ${L.length === 1 ? 'ficha aguardando' : 'fichas aguardando'} a sua assinatura</span><button class="mi-vt" onclick="mobRespTodos()">${todos ? 'Limpar seleção' : 'Selecionar todos'}</button></div>
+      ${L.map(c => { const r = epiResumo[String(c.id)] || {}, on = mobRespSel.has(String(c.id)); return `<label class="mi-li${on ? ' on' : ''}"><input type="checkbox" ${on ? 'checked' : ''} onchange="mobRespTg('${c.id}')"><span class="mb-info"><b>${mobE(c.nome)}</b><small>${mobE(c.local || '-')}${c.funcao ? ' · ' + mobE(c.funcao) : ''}</small></span><span class="mb-pill w">${r.ultima ? 'Entrega ' + mobE(epiDataBR(r.ultima)) : 'EPI'}</span></label>`; }).join('')}`
+      : '<div class="mi-ok">✅ Nenhuma ficha aguardando a sua assinatura.</div>'}
+  </div>
+  ${L.length ? `<div class="mb-bar"><button class="mb-btn p" ${n && tem && !mobRespBusy ? '' : 'disabled'} onclick="mobRespConfirmar()">✍️ Assinar ${n ? n + (n === 1 ? ' selecionada' : ' selecionadas') : 'selecionadas'}</button></div>` : ''}`;
+  mobDecor();
+}
+function mobRespTg(id){ id = String(id); if(mobRespSel.has(id)) mobRespSel.delete(id); else mobRespSel.add(id); mobRenderResp(document.getElementById('mobApp')); }
+function mobRespTodos(){ const L = mobRespPend(); const todos = L.every(c => mobRespSel.has(String(c.id))); mobRespSel = new Set(todos ? [] : L.map(c => String(c.id))); mobRenderResp(document.getElementById('mobApp')); }
+function mobRespConfirmar(){
+  const ch = mobRespPend().filter(c => mobRespSel.has(String(c.id))); if(!ch.length) return;
+  mobSheet(`<h3>Confirmar assinatura</h3><p class="d">Você vai assinar como <b>Responsável Legal pela Entrega</b>, como <b>${mobE(minhaAssin.nome)}</b>, a ficha de EPI de ${ch.length} ${ch.length === 1 ? 'colaborador' : 'colaboradores'}:</p><ul class="mi-ul">${ch.map(c => `<li>${mobE(c.nome)}<span class="d"> — ${mobE(c.local || '-')}</span></li>`).join('')}</ul><p class="d">Fica registrado: seu nome, data e hora.</p><div class="mi-bt2"><button class="mb-btn g" style="flex:1" onclick="mobSheetFechar()">Cancelar</button><button class="mb-btn p" style="flex:1" onclick="mobRespAplicar()">Confirmar</button></div>`);
+}
+async function mobRespAplicar(){
+  const ch = mobRespPend().filter(c => mobRespSel.has(String(c.id))); if(!ch.length || mobRespBusy) return;
+  mobRespBusy = true; let ok = 0; const falhas = [];
+  for(let i = 0; i < ch.length; i++){
+    const b = document.querySelector('#mobSheet .mi-bt2'); if(b) b.innerHTML = `<div class="d" style="width:100%;text-align:center">Assinando ${i + 1} de ${ch.length}…</div>`;
+    const { error } = await supabaseClient.rpc('app_assinar_resp', { p_colab: String(ch[i].id) });
+    if(error){ falhas.push(ch[i].nome + ': ' + error.message); continue; }
+    ok++; mobRespFichas.add(String(ch[i].id));
+    auditar('assinar_responsavel_epi', ch[i].id, `${ch[i].nome} — assinou como responsável legal (celular, em lote)`);
+  }
+  mobRespBusy = false; mobRespSel = new Set(); mobSheetFechar();
+  toast(`${ok} ${ok === 1 ? 'ficha assinada' : 'fichas assinadas'} como responsável.${falhas.length ? ' Falhas: ' + falhas.slice(0, 2).join(' | ') : ''}`, falhas.length ? 9000 : 4500);
+  await mobRespCarregar(); mobRenderResp(document.getElementById('mobApp'));
+}
+window.mobRespTg = mobRespTg; window.mobRespTodos = mobRespTodos; window.mobRespConfirmar = mobRespConfirmar; window.mobRespAplicar = mobRespAplicar;
 /* ---- painel lateral ---- */
 function mobDrwMontar(){
   let d = document.getElementById('mobDrw');
   if(!d){ d = document.createElement('div'); d.id = 'mobDrw'; document.body.appendChild(d); }
   const nPend = (typeof mobAtivosLocal === 'function' && mobLogado) ? mobAtivosLocal().filter(c => mobSituacao(c).pend).length : 0;
+  const nResp = (typeof mobRespPend === 'function' && mobLogado && mobRespOk) ? mobRespPend().length : 0;
   const it = (k, ic, t, bd)=> `<button class="${mobTela === k || (k === 'lista' && mobTela === 'ficha') ? 'on' : ''}" onclick="mobGo('${k}')"><span>${ic}</span>${t}${bd != null ? `<span class="bd${bd === 0 ? ' z' : ''}">${bd}</span>` : ''}</button>`;
   d.innerHTML = `<div class="bk" onclick="mobDrwFechar()"></div><aside class="pn"><div class="dh"><small>Gestão de Segurança do Trabalho</small><h3>App do ${mobPapel() === 'ADMIN' ? 'Administrador' : 'Líder'}</h3>
     <div class="me"><b>${mobE(epiNomeUsuario())}</b><span>${mobE(mobLocal || 'Todos os seus locais')}</span></div></div>
-    <nav>${it('inicio', '🏠', 'Início')}${it('lista', '👥', 'Colaboradores')}${it('pend', '✍️', 'Pendências de assinatura', nPend)}${it('trein', '🎓', 'Treinamentos')}${it('minha', '🖊️', 'Minha assinatura')}
+    <nav>${it('inicio', '🏠', 'Início')}${it('lista', '👥', 'Colaboradores')}${it('pend', '✍️', 'Pendências de assinatura', nPend)}${it('resp', '🖋️', 'Assinar como responsável', nResp)}${it('trein', '🎓', 'Treinamentos')}${it('minha', '🖊️', 'Minha assinatura')}
     ${ehAdmin() ? `<button onclick="mobDrwFechar();mobVersaoCompleta()"><span>🖥️</span>Versão completa</button>` : ''}</nav>
     <div class="df"><button class="mb-btn g" style="width:100%" onclick="mobDrwFechar();document.getElementById('btnLogout').click()">Sair</button></div></aside>`;
 }
@@ -4171,7 +4381,7 @@ function mobGo(t){
   if(t === 'lista') mobSetFiltro('todos'); else if(t === 'pend') mobIrPend(); else if(t === 'minha') mobIrMinha(); else { mobTela = t; mobRender(); }
 }
 function mobDecor(){
-  if(!['lista', 'pend', 'inicio', 'trein'].includes(mobTela)) return;
+  if(!['lista', 'pend', 'inicio', 'trein', 'resp'].includes(mobTela)) return;
   const top = document.querySelector('#mobApp .mb-top'); if(!top || top.querySelector('.mb-ham')) return;
   const f = top.firstElementChild; if(!f) return;
   const w = document.createElement('div'); w.className = 'mb-hamrow';
@@ -4184,6 +4394,7 @@ mobRender = function(){
   const app = document.getElementById('mobApp'); if(!app) return;
   if(mobTela === 'inicio') mobRenderInicio(app);
   else if(mobTela === 'trein') mobRenderTrein(app);
+  else if(mobTela === 'resp') mobRenderResp(app);
   else { mobRender0(); mobDecor(); }
 };
 
@@ -4218,7 +4429,7 @@ function mobRenderLista(app){
 function mobNav(ativa){ return ''; }  /* o menu agora é o painel lateral (☰) */
 function mobSetFiltro(f){ mobFiltro = f; mobTela = 'lista'; mobRender(); }
 function mobIrPend(){ mobTela = 'pend'; mobRender(); }
-function mobVoltarLista(){ mobFila = []; mobFilaTotal = 0; mobTela = mobOrigem === 'pend' ? 'pend' : mobOrigem === 'trein' ? 'trein' : 'lista'; mobRender(); }
+function mobVoltarLista(){ mobFila = []; mobFilaTotal = 0; mobTela = mobOrigem === 'pend' ? 'pend' : mobOrigem === 'trein' ? 'trein' : mobOrigem === 'inicio' ? 'inicio' : 'lista'; mobRender(); }
 function mobVersaoCompleta(){ if(!ehAdmin()) return; mobForcarCompleto = true; mobAvaliar(); }
 window.mobSetFiltro = mobSetFiltro; window.mobIrPend = mobIrPend; window.mobVoltarLista = mobVoltarLista; window.mobVersaoCompleta = mobVersaoCompleta;
 
@@ -4357,6 +4568,8 @@ function mobRenderFicha(app){
         <div class="mb-docbtns"><button class="mb-btn ${mobResp ? 'g' : 'p sm'}" onclick="mobAssinarResp()">${mobResp ? 'Assinar novamente' : 'Assinar como responsável'}</button></div></div>`}
       ${cartaoDoc('os')}
       ${cartaoDoc('nr06')}
+      <div class="mb-doc neu"><div class="mb-row"><span class="mb-info"><b>Portal do colaborador</b><small>Link pessoal para ele assinar e fazer treinamentos pelo celular (primeiro acesso: 3 últimos dígitos do CPF e PIN)</small></span></div>
+        <div class="mb-docbtns"><button class="mb-btn p sm" onclick="mobPortalEnviar()">💬 Enviar link do Portal</button><button class="mb-btn g" onclick="mobPortalCopiar()">📋 Copiar link</button></div></div>
       ${mobItens.length ? '<div class="mb-h" style="margin-top:6px">Itens da ficha de EPI</div>' : ''}
       ${pend.map(item).join('')}
       ${recentes.map(item).join('')}
