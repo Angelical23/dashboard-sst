@@ -842,6 +842,8 @@
   .mi-pk{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #edf0f4;}
   #mobPickLista{max-height:46vh;overflow:auto;}
   .mi-k4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 16px 0;flex:none;} .mi-k4i{background:#fff;border-radius:10px;padding:7px 4px;text-align:center;} .mi-k4i b{display:block;font-size:18px;} .mi-k4i small{font-size:10px;color:#64748b;font-weight:600;}
+  .mb-btn.wa{background:#25d366;color:#fff;font-size:14px;height:44px;}
+  .mb-seg button.mb-off{opacity:.45;cursor:not-allowed;background:#f1f5f9;color:#64748b;}
   .mi-bt2{display:flex;gap:10px;margin-top:6px;}
 </style>
 </head>
@@ -4179,7 +4181,7 @@ async function mobRenderTrein(app){
 /* ---- Início do App (layout novo) + Assinar como responsável (lote) ---- */
 let mobRespFichas = new Set(), mobRespOk = false, mobRespSel = new Set(), mobRespBusy = false;
 async function mobRespCarregar(){
-  try{ const f = await epiBuscarTudo('epi_fichas', 'colaborador_id,resp_em'); mobRespFichas = new Set(f.filter(x => x.resp_em).map(x => String(x.colaborador_id))); mobRespOk = true; }
+  try{ const f = await epiBuscarTudo('epi_fichas', 'colaborador_id,resp_em', 'colaborador_id'); mobRespFichas = new Set(f.filter(x => x.resp_em).map(x => String(x.colaborador_id))); mobRespOk = true; }
   catch(e){ mobRespOk = false; console.warn('fichas do responsável', e); }
 }
 function mobRespPend(){
@@ -4347,8 +4349,8 @@ function mobRenderPortalLista(app){
   const sit = new Map(base.map(c => [String(c.id), mobPtSit(c)])), n = (k)=> base.filter(c => sit.get(String(c.id)) === k).length;
   const lista = base.filter(c => (mobPtFiltro === 'todos' || sit.get(String(c.id)) === mobPtFiltro) && (!t || normalizarTexto(c.nome).includes(t)));
   const LIM = 60;
-  const btn = (c, k)=> k === 'sem' ? `<button class="mb-btn p sm" onclick="mobPortalEnviar('${c.id}')">💬 Gerar e enviar link</button>`
-    : k === 'aguard' ? `<div class="mi-bt2"><button class="mb-btn p sm" style="flex:1" onclick="mobPortalEnviar('${c.id}')">💬 Reenviar link</button><button class="mb-btn g" style="flex:1;height:44px" onclick="mobPortalCopiar('${c.id}')">📋 Copiar</button></div>`
+  const btn = (c, k)=> k === 'sem' ? `<button class="mb-btn wa" onclick="mobPortalEnviar('${c.id}')">💬 Gerar e enviar link</button>`
+    : k === 'aguard' ? `<div class="mi-bt2"><button class="mb-btn wa" style="flex:1" onclick="mobPortalEnviar('${c.id}')">💬 Reenviar link</button><button class="mb-btn g" style="flex:1;height:44px" onclick="mobPortalCopiar('${c.id}')">📋 Copiar</button></div>`
     : k === 'ativo' ? `<button class="mb-btn g" style="height:44px" onclick="mobPortalCopiar('${c.id}')">📋 Copiar link</button>`
     : '<div class="mi-alerta" style="padding:8px"><small>🔒 Acesso bloqueado. Peça ao administrador para zerar o PIN.</small></div>';
   app.innerHTML = `<div class="mb-top"><div><div class="mb-eyebrow">GESTÃO DE SEGURANÇA DO TRABALHO</div><h1>Acesso ao Portal</h1></div><div class="mb-sub">Você acompanha ${mobPl(base.length, 'colaborador', 'colaboradores')}</div>${mobSelLocal()}</div>
@@ -4398,6 +4400,10 @@ async function mobRespAplicar(){
     const b = document.querySelector('#mobSheet .mi-bt2'); if(b) b.innerHTML = `<div class="d" style="width:100%;text-align:center">Assinando ${i + 1} de ${ch.length}…</div>`;
     const { error } = await supabaseClient.rpc('app_assinar_resp', { p_colab: String(ch[i].id) });
     if(error){ falhas.push(ch[i].nome + ': ' + error.message); continue; }
+    /* confere se a assinatura ficou mesmo gravada (a função pode "dar certo" sem gravar) */
+    let gravou = false;
+    try{ const { data: ck } = await supabaseClient.from('epi_fichas').select('resp_em').eq('colaborador_id', String(ch[i].id)).maybeSingle(); gravou = !!(ck && ck.resp_em); }catch(e){ gravou = false; }
+    if(!gravou){ falhas.push(ch[i].nome + ': a assinatura não ficou gravada no banco'); continue; }
     ok++; mobRespFichas.add(String(ch[i].id));
     auditar('assinar_responsavel_epi', ch[i].id, `${ch[i].nome} — assinou como responsável legal (celular, em lote)`);
   }
@@ -4616,7 +4622,7 @@ function mobRenderFicha(app){
       ${cartaoDoc('os')}
       ${cartaoDoc('nr06')}
       <div class="mb-doc neu"><div class="mb-row"><span class="mb-info"><b>Portal do colaborador</b><small>Link pessoal para ele assinar e fazer treinamentos pelo celular (primeiro acesso: 3 últimos dígitos do CPF e PIN)</small></span></div>
-        <div class="mb-docbtns"><button class="mb-btn p sm" onclick="mobPortalEnviar()">💬 Enviar link do Portal</button><button class="mb-btn g" onclick="mobPortalCopiar()">📋 Copiar link</button></div></div>
+        <div class="mb-docbtns"><button class="mb-btn wa" onclick="mobPortalEnviar()">💬 Enviar link do Portal</button><button class="mb-btn g" onclick="mobPortalCopiar()">📋 Copiar link</button></div></div>
       ${mobItens.length ? '<div class="mb-h" style="margin-top:6px">Itens da ficha de EPI</div>' : ''}
       ${pend.map(item).join('')}
       ${recentes.map(item).join('')}
@@ -4662,7 +4668,7 @@ function mobRenderNova(app){
       <div class="mb-lb">Tipo de entrega
         <div class="mb-seg"><button class="${mobTipo === 'E' ? 'on' : ''}" onclick="mobTipo='E';mobRender()">Inicial</button><button class="${mobTipo === 'S' ? 'on' : ''}" onclick="mobTipo='S';mobRender()">Substituição</button><button class="${mobTipo === 'D' ? 'on' : ''}" onclick="mobTipo='D';mobRender()">Devolução</button></div></div>
       ${epiColsOk ? `<label class="mb-lb">Quando foi entregue?
-        <div class="mb-seg"><button class="${!mobLeg ? 'on' : ''}" onclick="mobSetLeg(false)">Entrega nova (hoje)</button><button class="${mobLeg ? 'on' : ''}" onclick="mobSetLeg(true)">Migração de Legado</button></div></label>
+        <div class="mb-seg"><button class="${!mobLeg ? 'on' : ''}" onclick="mobSetLeg(false)">Entrega nova (hoje)</button><button class="mb-off" disabled aria-disabled="true" title="Desativado: o legado já foi migrado em lote">Migração de Legado</button></div><small style="color:#64748b;font-weight:500">Migração de Legado desativada: use só para entregas novas.</small></label>
         ${mobLeg ? `<div class="mb-leg"><b>Migração de Legado:</b> o colaborador já recebeu estes itens no passado. A data de entrega física abaixo vem da admissão (${mobE(epiDataBR(mobColab.admissao_data) || 'não cadastrada')}), mas pode ser trocada. A assinatura será gravada com a data e hora reais de <b>hoje</b>, nunca retroativa.</div>` : ''}` : ''}
       <div class="mb-row"><span class="mb-lb" style="display:block">Itens entregues</span><button class="mb-chip" onclick="mobAplicarKit()">Aplicar kit do cargo</button></div>
       ${mobKit.map((k, i) => k.extra ? `<div class="mb-opt on"><input type="checkbox" checked aria-label="Incluir"><span class="t"><input class="mb-in" style="height:40px" placeholder="Descrição do item" value="${mobE(k.desc)}" oninput="mobKit[${i}].desc=this.value"><small style="margin-top:4px">C.A.: <input class="mb-in" style="height:34px;width:110px;display:inline-block" value="${mobE(k.ca)}" oninput="mobKit[${i}].ca=this.value"></small></span><input class="q" inputmode="numeric" value="${mobE(k.qt)}" aria-label="Quantidade" oninput="mobKit[${i}].qt=this.value"></div>`
@@ -4672,7 +4678,6 @@ function mobRenderNova(app){
     </div>
     <div class="mb-bar">
       <button class="mb-btn p" onclick="mobSalvarEntrega(true)">Salvar e colher assinatura</button>
-      <button class="mb-btn g" onclick="mobSalvarEntrega(false)">Salvar sem assinar agora</button>
     </div>`;
 }
 async function mobSalvarEntrega(ir){
@@ -6023,7 +6028,7 @@ async function abrirMinhaAssin(){
   im.style.display = minhaAssin && minhaAssin.img ? 'block' : 'none'; if(minhaAssin && minhaAssin.img) im.src = minhaAssin.img;
   document.getElementById('modalRespOverlay').classList.add('open');
   requestAnimationFrame(rsIniciaPad);
-  try{ await painelCarregarAssinaturas(); const f = await epiBuscarTudo('epi_fichas', 'colaborador_id,resp_em'); rsFichasComResp = new Set(f.filter(x => x.resp_em).map(x => String(x.colaborador_id))); }catch(e){ console.warn(e); }
+  try{ await painelCarregarAssinaturas(); const f = await epiBuscarTudo('epi_fichas', 'colaborador_id,resp_em', 'colaborador_id'); rsFichasComResp = new Set(f.filter(x => x.resp_em).map(x => String(x.colaborador_id))); }catch(e){ console.warn(e); }
   try{
     if(!acDados.length){ const r = await supabaseClient.rpc('listar_acessos'); if(!r.error) acDados = r.data || []; }
     rsAcessos = acDados;
@@ -7147,11 +7152,11 @@ function epiLoginUsuario(){
 }
 function epiColab(id){ return colaboradores.find(c => String(c.id) === String(id)); }
 
-async function epiBuscarTudo(tabela, colunas){
+async function epiBuscarTudo(tabela, colunas, ordem){
   const tudo = [];
   const passo = 1000;
   for(let ini = 0; ; ini += passo){
-    const { data, error } = await supabaseClient.from(tabela).select(colunas).order('id').range(ini, ini + passo - 1);
+    const { data, error } = await supabaseClient.from(tabela).select(colunas).order(ordem || 'id').range(ini, ini + passo - 1);
     if(error) throw error;
     tudo.push(...data);
     if(data.length < passo) break;
