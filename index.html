@@ -841,6 +841,7 @@
   .mi-ul{margin:0;padding-left:18px;font-size:13.5px;max-height:200px;overflow:auto;} .mi-ul li{padding:2px 0;} .mi-ul .d{display:block;}
   .mi-pk{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #edf0f4;}
   #mobPickLista{max-height:46vh;overflow:auto;}
+  .mi-k4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 16px 0;flex:none;} .mi-k4i{background:#fff;border-radius:10px;padding:7px 4px;text-align:center;} .mi-k4i b{display:block;font-size:18px;} .mi-k4i small{font-size:10px;color:#64748b;font-weight:600;}
   .mi-bt2{display:flex;gap:10px;margin-top:6px;}
 </style>
 </head>
@@ -4289,34 +4290,78 @@ window.addEventListener('offline', ()=>{ const e = document.getElementById('mobO
 
 /* ---- link do Portal do colaborador (primeiro acesso) enviado pelo App ---- */
 let mobPortalBusy = false;
-async function mobPortalLinkUrl(){
-  const id = String(mobColab.id);
+async function mobPortalLinkUrl(id){
+  id = String(id || mobColab.id);
   const r = await supabaseClient.rpc(ehAdmin() ? 'sst_admin_portal_link' : 'sst_lider_portal_link', ehAdmin() ? { p_colaborador_id:id, p_reemitir:false } : { p_colaborador_id:id });
   if(r.error) throw r.error;
+  mobPtSt[id] = Object.assign({}, mobPtSt[id], { colaborador_id:id, tem_pin:!!r.data.tem_pin, bloqueado:!!r.data.bloqueado });
   return ptUrl(r.data.token);
 }
-async function mobPortalNumero(){
-  try{ const { data } = await supabaseClient.from('colaborador_whatsapp').select('whatsapp').eq('colaborador_id', String(mobColab.id)).maybeSingle(); return (data && data.whatsapp) || ''; }catch(e){ return ''; }
+async function mobPortalNumero(id){
+  try{ const { data } = await supabaseClient.from('colaborador_whatsapp').select('whatsapp').eq('colaborador_id', String(id)).maybeSingle(); return (data && data.whatsapp) || ''; }catch(e){ return ''; }
 }
-async function mobPortalEnviar(){
+async function mobPortalEnviar(id){
   if(mobPortalBusy) return; mobPortalBusy = true;
+  const c = id ? colaboradores.find(x => String(x.id) === String(id)) : mobColab; if(!c){ mobPortalBusy = false; return; }
   try{
-    const url = await mobPortalLinkUrl(), num = await mobPortalNumero();
-    auditar('portal_link_enviar', mobColab.id, `${mobColab.nome} — link do portal enviado pelo App${num ? ' (WhatsApp)' : ' (WhatsApp, sem número cadastrado)'}`);
-    const w = window.open('https://wa.me/' + (num || '') + '?text=' + encodeURIComponent(ptMsg(mobColab, url)), '_blank');
+    const url = await mobPortalLinkUrl(c.id), num = await mobPortalNumero(c.id);
+    auditar('portal_link_enviar', c.id, `${c.nome} — link do portal enviado pelo App${num ? ' (WhatsApp)' : ' (WhatsApp, sem número cadastrado)'}`);
+    const w = window.open('https://wa.me/' + (num || '') + '?text=' + encodeURIComponent(ptMsg(c, url)), '_blank');
     if(!w) toast('O celular bloqueou a abertura do WhatsApp. Use "Copiar link".', 6000);
     else if(!num) toast('Sem WhatsApp cadastrado: escolha o contato dentro do WhatsApp.', 6000);
+    if(mobTela === 'portal') mobRenderPortalLista(document.getElementById('mobApp'));
   }catch(err){ toast('Não foi possível gerar o link: ' + ((err && err.message) || err) + ' (rode o supabase_lider_portal_link.sql)', 8000); }
   finally{ mobPortalBusy = false; }
 }
-async function mobPortalCopiar(){
+async function mobPortalCopiar(id){
   if(mobPortalBusy) return; mobPortalBusy = true;
+  const c = id ? colaboradores.find(x => String(x.id) === String(id)) : mobColab; if(!c){ mobPortalBusy = false; return; }
   try{
-    const url = await mobPortalLinkUrl();
+    const url = await mobPortalLinkUrl(c.id);
     try{ await navigator.clipboard.writeText(url); toast('Link copiado.'); }catch(e){ window.prompt('Copie o link:', url); }
-    auditar('portal_link_copiar', mobColab.id, `${mobColab.nome} — link do portal copiado pelo App`);
+    auditar('portal_link_copiar', c.id, `${c.nome} — link do portal copiado pelo App`);
+    if(mobTela === 'portal') mobRenderPortalLista(document.getElementById('mobApp'));
   }catch(err){ toast('Não foi possível gerar o link: ' + ((err && err.message) || err), 8000); }
   finally{ mobPortalBusy = false; }
+}
+/* ---- acompanhar o acesso ao Portal (menu do líder) ---- */
+let mobPtSt = {}, mobPtOk = false, mobPtFiltro = 'todos', mobPtBusca = '', mobPtErro = '';
+const MOB_PT = { sem:['Sem link', 'n'], aguard:['Aguardando 1º acesso', 'w'], ativo:['Ativo', 'g'], bloq:['Bloqueado', 'r'] };
+function mobPtSit(c){ const r = mobPtSt[String(c.id)]; if(!r) return 'sem'; if(r.bloqueado) return 'bloq'; if(!r.tem_pin) return 'aguard'; return 'ativo'; }
+async function mobPtCarregar(){
+  try{
+    const r = await supabaseClient.rpc(ehAdmin() ? 'sst_admin_portal_status' : 'sst_lider_portal_status');
+    if(r.error) throw r.error;
+    mobPtSt = {}; (r.data || []).forEach(x => { mobPtSt[String(x.colaborador_id)] = x; }); mobPtOk = true; mobPtErro = '';
+  }catch(e){ mobPtOk = false; mobPtErro = (e && e.message) || String(e); }
+}
+function mobPtPendentes(){ return mobAtivosLocal().filter(c => ['sem', 'aguard'].includes(mobPtSit(c))).length; }
+async function mobRenderPortal(app){
+  app.innerHTML = `<div class="mb-top"><div><div class="mb-eyebrow">GESTÃO DE SEGURANÇA DO TRABALHO</div><h1>Acesso ao Portal</h1></div><div class="mb-sub">Carregando…</div>${mobSelLocal()}</div><div class="mb-body"><div class="mb-vazio">Carregando…</div></div>`;
+  mobDecor();
+  await mobPtCarregar(); if(mobTela !== 'portal') return;
+  mobRenderPortalLista(app);
+}
+function mobRenderPortalLista(app){
+  const base = mobAtivosLocal(), t = normalizarTexto(mobPtBusca);
+  const sit = new Map(base.map(c => [String(c.id), mobPtSit(c)])), n = (k)=> base.filter(c => sit.get(String(c.id)) === k).length;
+  const lista = base.filter(c => (mobPtFiltro === 'todos' || sit.get(String(c.id)) === mobPtFiltro) && (!t || normalizarTexto(c.nome).includes(t)));
+  const LIM = 60;
+  const btn = (c, k)=> k === 'sem' ? `<button class="mb-btn p sm" onclick="mobPortalEnviar('${c.id}')">💬 Gerar e enviar link</button>`
+    : k === 'aguard' ? `<div class="mi-bt2"><button class="mb-btn p sm" style="flex:1" onclick="mobPortalEnviar('${c.id}')">💬 Reenviar link</button><button class="mb-btn g" style="flex:1;height:44px" onclick="mobPortalCopiar('${c.id}')">📋 Copiar</button></div>`
+    : k === 'ativo' ? `<button class="mb-btn g" style="height:44px" onclick="mobPortalCopiar('${c.id}')">📋 Copiar link</button>`
+    : '<div class="mi-alerta" style="padding:8px"><small>🔒 Acesso bloqueado. Peça ao administrador para zerar o PIN.</small></div>';
+  app.innerHTML = `<div class="mb-top"><div><div class="mb-eyebrow">GESTÃO DE SEGURANÇA DO TRABALHO</div><h1>Acesso ao Portal</h1></div><div class="mb-sub">Você acompanha ${mobPl(base.length, 'colaborador', 'colaboradores')}</div>${mobSelLocal()}</div>
+    <div class="mi-k4">${[['sem', 'Sem link'], ['aguard', '1º acesso'], ['ativo', 'Ativos'], ['bloq', 'Bloq.']].map(([k, r]) => `<div class="mi-k4i"><b>${n(k)}</b><small>${r}</small></div>`).join('')}</div>
+    <div class="mb-chips">${[['todos', 'Todos', base.length], ['sem', 'Sem link', n('sem')], ['aguard', 'Aguardando 1º acesso', n('aguard')], ['ativo', 'Ativos', n('ativo')], ['bloq', 'Bloqueados', n('bloq')]].map(([k, r, c]) => `<button class="mb-chip${mobPtFiltro === k ? ' on' : ''}" onclick="mobPtFiltro='${k}';mobRender()">${r} ${c}</button>`).join('')}</div>
+    <label class="mb-search" style="margin:10px 16px 0;background:#fff;border:1px solid #cbd5e1">${MOB_SVG.busca}<input id="mobPtBusca" type="search" placeholder="Buscar pelo nome" value="${mobE(mobPtBusca)}" autocomplete="off"></label>
+    <div class="mb-body">${mobPtOk ? '' : `<div class="mb-aviso">Não foi possível ler o acesso ao Portal (${mobE(mobPtErro)}). Peça ao administrador para rodar o supabase_lider_portal_status.sql.</div>`}
+      ${lista.slice(0, LIM).map(c => { const k = sit.get(String(c.id)), r = mobPtSt[String(c.id)] || {}, [rot, cl] = MOB_PT[k];
+        return `<div class="mi-card" style="display:flex;flex-direction:column;gap:8px"><div class="mi-row"><span class="mb-av">${mobE(iniciais(c.nome))}</span><span class="mb-info"><b>${mobE(c.nome)}</b><small>${mobE(c.local || '-')}${k === 'ativo' && r.ultimo_acesso ? ' · último acesso ' + new Date(r.ultimo_acesso).toLocaleDateString('pt-BR') : ''}</small></span><span class="mb-pill ${cl}">${rot}</span></div>${btn(c, k)}</div>`; }).join('') || '<div class="mb-vazio">Nenhum colaborador neste filtro.</div>'}
+      ${lista.length > LIM ? `<div class="mb-vazio">Mostrando ${LIM} de ${lista.length}. Digite o nome para filtrar.</div>` : ''}</div>`;
+  const inp = document.getElementById('mobPtBusca');
+  inp.addEventListener('input', ()=>{ mobPtBusca = inp.value; const pos = inp.selectionStart; mobRenderPortalLista(app); const x = document.getElementById('mobPtBusca'); x.focus(); x.setSelectionRange(pos, pos); });
+  mobDecor();
 }
 window.mobPortalEnviar = mobPortalEnviar; window.mobPortalCopiar = mobPortalCopiar;
 /* ---- Assinar como Responsável Legal (por colaborador ou em lote) ---- */
@@ -4367,10 +4412,11 @@ function mobDrwMontar(){
   if(!d){ d = document.createElement('div'); d.id = 'mobDrw'; document.body.appendChild(d); }
   const nPend = (typeof mobAtivosLocal === 'function' && mobLogado) ? mobAtivosLocal().filter(c => mobSituacao(c).pend).length : 0;
   const nResp = (typeof mobRespPend === 'function' && mobLogado && mobRespOk) ? mobRespPend().length : 0;
+  const nPt = (typeof mobPtPendentes === 'function' && mobLogado && mobPtOk) ? mobPtPendentes() : null;
   const it = (k, ic, t, bd)=> `<button class="${mobTela === k || (k === 'lista' && mobTela === 'ficha') ? 'on' : ''}" onclick="mobGo('${k}')"><span>${ic}</span>${t}${bd != null ? `<span class="bd${bd === 0 ? ' z' : ''}">${bd}</span>` : ''}</button>`;
   d.innerHTML = `<div class="bk" onclick="mobDrwFechar()"></div><aside class="pn"><div class="dh"><small>Gestão de Segurança do Trabalho</small><h3>App do ${mobPapel() === 'ADMIN' ? 'Administrador' : 'Líder'}</h3>
     <div class="me"><b>${mobE(epiNomeUsuario())}</b><span>${mobE(mobLocal || 'Todos os seus locais')}</span></div></div>
-    <nav>${it('inicio', '🏠', 'Início')}${it('lista', '👥', 'Colaboradores')}${it('pend', '✍️', 'Pendências de assinatura', nPend)}${it('resp', '🖋️', 'Assinar como responsável', nResp)}${it('trein', '🎓', 'Treinamentos')}${it('minha', '🖊️', 'Minha assinatura')}
+    <nav>${it('inicio', '🏠', 'Início')}${it('lista', '👥', 'Colaboradores')}${it('pend', '✍️', 'Pendências de assinatura', nPend)}${it('resp', '🖋️', 'Assinar como responsável', nResp)}${it('portal', '📲', 'Acesso ao Portal', nPt)}${it('trein', '🎓', 'Treinamentos')}${it('minha', '🖊️', 'Minha assinatura')}
     ${ehAdmin() ? `<button onclick="mobDrwFechar();mobVersaoCompleta()"><span>🖥️</span>Versão completa</button>` : ''}</nav>
     <div class="df"><button class="mb-btn g" style="width:100%" onclick="mobDrwFechar();document.getElementById('btnLogout').click()">Sair</button></div></aside>`;
 }
@@ -4381,7 +4427,7 @@ function mobGo(t){
   if(t === 'lista') mobSetFiltro('todos'); else if(t === 'pend') mobIrPend(); else if(t === 'minha') mobIrMinha(); else { mobTela = t; mobRender(); }
 }
 function mobDecor(){
-  if(!['lista', 'pend', 'inicio', 'trein', 'resp'].includes(mobTela)) return;
+  if(!['lista', 'pend', 'inicio', 'trein', 'resp', 'portal'].includes(mobTela)) return;
   const top = document.querySelector('#mobApp .mb-top'); if(!top || top.querySelector('.mb-ham')) return;
   const f = top.firstElementChild; if(!f) return;
   const w = document.createElement('div'); w.className = 'mb-hamrow';
@@ -4395,6 +4441,7 @@ mobRender = function(){
   if(mobTela === 'inicio') mobRenderInicio(app);
   else if(mobTela === 'trein') mobRenderTrein(app);
   else if(mobTela === 'resp') mobRenderResp(app);
+  else if(mobTela === 'portal') mobRenderPortal(app);
   else { mobRender0(); mobDecor(); }
 };
 
