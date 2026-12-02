@@ -624,6 +624,8 @@
   .perfil-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.4px;padding:1px 7px;border-radius:999px;background:#0e3342;color:#7dd3fc;margin-left:6px;vertical-align:middle;}
 
   /* ===== Acessos e perfis (layout executivo) ===== */
+  .ac-del{font-size:11px;padding:4px 8px;color:#b91c1c;border-color:#fecaca;background:#fff}.ac-del:hover{background:#fef2f2}
+
   .ac-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
   .ac-kpi{background:#fff;border:1px solid var(--cinza-borda);border-left:4px solid #b6c2cc;border-radius:10px;padding:12px 14px;}
   .ac-kpi b{display:block;font-size:26px;line-height:1.1;color:var(--texto-escuro);}
@@ -2533,7 +2535,7 @@ function acRender(){
     <td><select onchange="mudarPapel('${u.user_id}', this)"><option value="admin"${u.papel === 'admin' ? ' selected' : ''}>Administrador</option><option value="lider"${lider ? ' selected' : ''}>Líder</option></select></td>
     <td>${lider ? `<select onchange="mudarLocalLider('${u.user_id}', this)">${opts}</select>` : '<span style="color:#94a3b8;">Todos (admin)</span>'}</td>
     <td>${u.ultimo_acesso ? new Date(u.ultimo_acesso).toLocaleString('pt-BR') : '<span class="ac-nunca">⏳ nunca entrou</span>'}</td>
-    <td style="text-align:right;">${lider && cpfLogin ? `<button type="button" class="btn" style="font-size:11px;padding:4px 8px;" onclick="redefinirSenhaLider('${u.user_id}','${acEsc(u.nome || login)}')">Redefinir senha</button>` : ''}</td></tr>`;
+    <td style="text-align:right;">${lider && cpfLogin ? `<button type="button" class="btn" style="font-size:11px;padding:4px 8px;" onclick="redefinirSenhaLider('${u.user_id}','${acEsc(u.nome || login)}')">Redefinir senha</button>` : ''}${acMeuId && u.user_id === acMeuId ? '' : ` <button type="button" class="btn ac-del" title="Excluir acesso" onclick="excluirAcesso('${u.user_id}','${acEsc(u.nome || login)}','${u.papel}')">🗑 Excluir</button>`}</td></tr>`;
   }).join('') || '<tr><td colspan="5" class="empty">Nenhum usuário encontrado.</td></tr>';
 }
 function acSetFiltro(k){ acFiltro = k; acRender(); }
@@ -2601,6 +2603,18 @@ async function mudarLocalLider(id, sel){
   toast('Local atualizado.');
 }
 window.mudarLocalLider = mudarLocalLider;
+let acMeuId = null;
+supabaseClient.auth.getSession().then(({ data }) => { acMeuId = data && data.session ? data.session.user.id : null; });
+async function excluirAcesso(id, nome, papel){
+  if(!confirm(`Excluir o acesso de ${nome} (${papel === 'admin' ? 'Administrador' : 'Líder'})?\n\nEle não conseguirá mais entrar no sistema nem no App. Esta ação não pode ser desfeita.`)) return;
+  const { data, error } = await supabaseClient.rpc('excluir_acesso', { p_user: id });
+  if(error){ toast('Erro: ' + error.message + ' (rode supabase_excluir_acesso.sql)', 7000); return; }
+  if(data !== 'excluido' && data !== 'bloqueado'){ toast(String(data), 6000); return; }
+  if(typeof auditar === 'function') auditar('excluiu', id, `Acesso/perfil — ${nome} (${papel})${data === 'bloqueado' ? ' — bloqueado (tem histórico)' : ''}`);
+  toast(data === 'bloqueado' ? `Acesso de ${nome} removido e login bloqueado (há histórico ligado).` : `Acesso de ${nome} excluído.`, 5000);
+  carregarAcessos();
+}
+window.excluirAcesso = excluirAcesso;
 async function redefinirSenhaLider(id, nome){
   if(!confirm(`Voltar a senha de ${nome} para o CPF? Ele terá de criar outra no próximo acesso.`)) return;
   const { error } = await supabaseClient.rpc('redefinir_senha_lider', { p_user: id });
