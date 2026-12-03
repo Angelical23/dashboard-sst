@@ -1442,6 +1442,9 @@
 #sstApprovedWorkspace .stat.red{--accent:#e74c3c}
 #sstApprovedWorkspace .stat.gray{--accent:#8295a5}
 #sstApprovedWorkspace .panel{background:white;border:1px solid var(--border);border-radius:13px;padding:18px;margin-bottom:16px}
+#sstap_socert,#sstap_rows input[type=checkbox]{width:auto;min-width:0;padding:0;flex:none}
+#sstApprovedWorkspace .sstc-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#ecfeff;border:1px solid #a5f3fc;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:12px}
+#sstApprovedWorkspace .sstc-cel{display:flex;flex-direction:column;gap:4px;align-items:flex-start}#sstApprovedWorkspace .sstc-ok{font-size:10.5px;font-weight:700;color:#166534}#sstApprovedWorkspace .sstc-cod{font-family:monospace;font-size:10.5px;color:#475569}#sstApprovedWorkspace .sstc-acts{display:flex;gap:6px}#sstApprovedWorkspace .sstc-acts .btn{padding:4px 9px;font-size:11px}
 #sstApprovedWorkspace .panel-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 #sstApprovedWorkspace .panel-title h2{font-size:15px;margin:0;color:var(--navy)}
 #sstApprovedWorkspace .panel-title span{font-size:11px;color:var(--muted)}
@@ -1514,7 +1517,7 @@
 <button class="quick-action" onclick="sstap_exportCsv()"><span class="quick-icon">⇩</span><span class="quick-copy"><b>Exportar relatório CSV</b><small>Baixar inscrições filtradas</small></span><span class="quick-arrow">›</span></button>
 </section></div>
 <section class="panel" id="sstap_termoBox" style="display:none"><div class="panel-title"><h2>Aprovados aguardando assinatura do termo</h2><span id="sstap_termoCount"></span></div><div id="sstap_termoLista"></div></section>
-<section class="panel"><div class="panel-title"><h2 id="sstap_inscTitle">Inscrições</h2><span id="sstap_inscriptionCount">Aguardando consulta</span></div><div class="filters"><input id="sstap_search" oninput="sstap_filterRows()" placeholder="Buscar colaborador..."/><select id="sstap_course" onchange="sstap_filterRows()"><option value="">Todos os cursos</option></select><select id="sstap_status" onchange="sstap_filterRows()"><option value="">Todos os status</option><option>Pendente</option><option>Em andamento</option><option>Concluído</option><option>Reprovado</option></select><select id="sstap_unit" onchange="sstap_filterRows()"><option value="">Todas as unidades</option></select><button class="btn ghost" onclick="sstap_clearFilters()">Limpar filtros</button></div><div class="table-wrap"><table><thead><tr><th>Colaborador</th><th>Unidade</th><th>Status</th><th>Progresso</th><th>Nota</th><th>Prazo</th><th>Ações</th></tr></thead><tbody id="sstap_rows"></tbody></table></div></section>
+<section class="panel"><div class="panel-title"><h2 id="sstap_inscTitle">Inscrições</h2><span id="sstap_inscriptionCount">Aguardando consulta</span></div><div class="filters"><input id="sstap_search" oninput="sstap_filterRows()" placeholder="Buscar colaborador..."/><select id="sstap_course" onchange="sstap_filterRows()"><option value="">Todos os cursos</option></select><select id="sstap_status" onchange="sstap_filterRows()"><option value="">Todos os status</option><option>Pendente</option><option>Em andamento</option><option>Concluído</option><option>Reprovado</option></select><select id="sstap_unit" onchange="sstap_filterRows()"><option value="">Todas as unidades</option></select><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="sstap_socert" onchange="sstap_filterRows()"> Só com certificado</label><button class="btn ghost" onclick="sstap_clearFilters()">Limpar filtros</button></div><div class="sstc-bar"><span id="sstc_info">Nenhum selecionado</span><span><button class="btn ghost" onclick="sstap_certMarcar()">Marcar todos com certificado</button> <button class="btn" id="sstc_baixar" disabled onclick="sstap_certBaixar(Array.from(sstcSel))">⬇ Baixar selecionados (PDF único)</button></span></div><div class="table-wrap"><table><thead><tr><th style="width:28px"></th><th>Colaborador</th><th>Unidade</th><th>Status</th><th>Progresso</th><th>Nota</th><th>Prazo</th><th>Certificado assinado</th><th>Ações</th></tr></thead><tbody id="sstap_rows"></tbody></table></div></section>
 <section class="panel flow-panel"><div class="panel-title"><h2>Fluxo do treinamento online</h2><span>Etapas previstas</span></div><div class="training-flow">
 <div class="flow-step"><div class="flow-number">01</div><div class="flow-symbol">＋</div><div class="flow-label">Atribuição</div><h3>Selecionar curso</h3><p>Selecionar curso, unidade e colaboradores.</p></div>
 <div class="flow-step"><div class="flow-number">02</div><div class="flow-symbol">✉</div><div class="flow-label">Convite</div><h3>Enviar acesso</h3><p>Gerar link individual e compartilhar.</p></div>
@@ -1589,7 +1592,8 @@ function filtradas(){
   const st=document.getElementById('sstap_status')?.value||'';
   const un=document.getElementById('sstap_unit')?.value||'';
   const cu=document.getElementById('sstap_course')?.value||'';
-  return insc.filter(r=>{ const c=colabDe(r); const nome=(c&&c.nome)||''; return nome.toLowerCase().includes(q)&&(!st||statusNorm(r.status)===st)&&(!un||unidadeDe(r)===un)&&(!cu||String(r.curso_id)===cu); });
+  const soc=!!document.getElementById('sstap_socert')?.checked;
+  return insc.filter(r=>{ const c=colabDe(r); const nome=(c&&c.nome)||''; return nome.toLowerCase().includes(q)&&(!st||statusNorm(r.status)===st)&&(!un||unidadeDe(r)===un)&&(!cu||String(r.curso_id)===cu)&&(!soc||sstcTem(r)); });
 }
 function sstap_filterRows(){
   const body=document.getElementById('sstap_rows'); if(!body) return;
@@ -1599,14 +1603,17 @@ function sstap_filterRows(){
     const nome=c?c.nome:'Colaborador não localizado';
     const prog = s==='Concluído'?'<span class="progress"><i style="width:100%"></i></span>100%' : s==='Pendente'?'<span class="progress"><i style="width:0%"></i></span>0%' : s==='Em andamento'?(()=>{ const pp=progMap[String(r.id)]; const v=pp?Math.max(0,Math.min(99,Math.round(Number(pp.percentual_concluido)||0))):null; return v===null?'Em curso':`<span class="progress"><i style="width:${v}%"></i></span>${v}%`; })():'—';
     const nota=r.nota_final!=null?Number(r.nota_final).toLocaleString('pt-BR'):'—';
-    return `<tr><td><b>${esc(nome)}</b><small>Atribuído em ${fmtData(r.data_atribuicao)}</small></td><td>${esc(unidadeDe(r)||'—')}</td><td><span class="pill ${pillClass(s)}">${esc(s)}</span></td><td>${prog}</td><td>${esc(nota)}</td><td>${fmtData(r.data_limite)}</td><td style="white-space:nowrap">${s==='Concluído'||s==='Cancelado'?'—':`<button class="btn ghost" style="padding:5px 9px;font-size:11px" onclick="sstap_enviar('${esc(r.id)}','wa')">📲 WhatsApp</button> <button class="btn ghost" style="padding:5px 9px;font-size:11px" onclick="sstap_enviar('${esc(r.id)}','copiar')">🔗 Copiar</button>`}</td></tr>`;
-  }).join('')||'<tr><td colspan="7" class="empty-note">Nenhuma inscrição encontrada para os filtros selecionados.</td></tr>';
+    const certCel = sstcTem(r) ? `<div class="sstc-cel"><span class="sstc-ok">✓ Assinado em ${esc(sstcDataHora(r.termo_aceito_em))}</span><span class="sstc-cod">${esc(r.codigo_certificado)}</span><span class="sstc-acts"><button class="btn ghost" onclick="sstap_certVer('${esc(r.id)}')">👁 Ver</button><button class="btn" onclick="sstap_certBaixar(['${esc(r.id)}'])">⬇ Baixar PDF</button></span></div>` : (s==='Concluído' ? '<span style="color:#b45309;font-size:11px">Concluído sem certificado emitido</span>' : '<span style="color:#cbd5e1">— ainda sem certificado</span>');
+    const chk = sstcTem(r) ? `<input type="checkbox" ${sstcSel.has(String(r.id))?'checked':''} onchange="sstap_certTg('${esc(r.id)}')">` : '';
+    return `<tr><td>${chk}</td><td><b>${esc(nome)}</b><small>Atribuído em ${fmtData(r.data_atribuicao)}</small></td><td>${esc(unidadeDe(r)||'—')}</td><td><span class="pill ${pillClass(s)}">${esc(s)}</span></td><td>${prog}</td><td>${esc(nota)}</td><td>${fmtData(r.data_limite)}</td><td>${certCel}</td><td style="white-space:nowrap">${s==='Concluído'||s==='Cancelado'?'—':`<button class="btn ghost" style="padding:5px 9px;font-size:11px" onclick="sstap_enviar('${esc(r.id)}','wa')">📲 WhatsApp</button> <button class="btn ghost" style="padding:5px 9px;font-size:11px" onclick="sstap_enviar('${esc(r.id)}','copiar')">🔗 Copiar</button>`}</td></tr>`;
+  }).join('')||'<tr><td colspan="9" class="empty-note">Nenhuma inscrição encontrada para os filtros selecionados.</td></tr>';
+  sstcInfo();
 }
 async function sstap_load(force, quiet){
   if(carregando||(carregado&&!force)){ renderUnidades(); sstap_filterRows(); return; }
   carregando=true;
   const body=document.getElementById('sstap_rows');
-  if(body && !quiet) body.innerHTML='<tr><td colspan="7" class="empty-note">Consultando inscrições...</td></tr>';
+  if(body && !quiet) body.innerHTML='<tr><td colspan="9" class="empty-note">Consultando inscrições...</td></tr>';
   try{
     if(typeof supabaseClient==='undefined') throw new Error('Supabase não inicializado');
     cursos=await epiBuscarTudo('sst_cursos','*');
@@ -1617,11 +1624,410 @@ async function sstap_load(force, quiet){
   }catch(err){
     console.error('[SST] treinamentos online:',err);
     const cnt=document.getElementById('sstap_inscriptionCount'); if(cnt) cnt.textContent='Consulta indisponível';
-    if(body) body.innerHTML='<tr><td colspan="7" class="empty-note">Não foi possível carregar. A leitura exige login com perfil admin (política RLS das tabelas sst_cursos e sst_inscricoes).</td></tr>';
+    if(body) body.innerHTML='<tr><td colspan="9" class="empty-note">Não foi possível carregar. A leitura exige login com perfil admin (política RLS das tabelas sst_cursos e sst_inscricoes).</td></tr>';
     ['sstap_kpiTotal','sstap_kpiPending','sstap_kpiProgress','sstap_kpiDone','sstap_kpiFailed'].forEach(id=>{const e=document.getElementById(id); if(e) e.textContent='—';});
   } finally { carregando=false; }
 }
-function sstap_clearFilters(){ ['sstap_search','sstap_status','sstap_unit','sstap_course'].forEach(id=>{const e=document.getElementById(id); if(e) e.value='';}); sstap_filterRows(); }
+
+/* ===== Certificados assinados (ver / baixar) ===== */
+const SSTC=(function(){
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CERT_CSS = `#cert{--bg-paper:#FAF9F4;--border-navy:#141B2D;--gold-accent:#C59B27;--primary-blue:#0B4F8A;--text-dark:#141B2D;--text-muted:#526071;--box-bg:#F4F2E8;font-family:'Inter',sans-serif}
+:where(#cert) *{box-sizing:border-box;margin:0;padding:0}
+#cert .certificate-wrapper {
+      width: 297mm;
+      height: 210mm;
+      background-color: var(--bg-paper);
+      padding: 8mm;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      position: relative;
+      display: flex;
+    }#cert .outer-frame {
+      width: 100%;
+      height: 100%;
+      border: 2px solid var(--border-navy);
+      padding: 3.5mm;
+      position: relative;
+      display: flex;
+    }#cert .inner-frame {
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--gold-accent);
+      position: relative;
+      padding: 12mm 18mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+    }#cert .corner-box {
+      position: absolute;
+      top: -1px;
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid var(--gold-accent);
+      background-color: var(--bg-paper);
+      z-index: 2;
+    }#cert .corner-box.left { left: -1px; }#cert .corner-box.right { right: -1px; }#cert .watermark {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 340px;
+      height: 380px;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+    }#cert .header {
+      text-align: center;
+      z-index: 1;
+      margin-top: 2mm;
+    }#cert .logo-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 4px;
+    }#cert .logo-top-text {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary-blue);
+      letter-spacing: 0.5px;
+    }#cert .logo-subtitle {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }#cert .title {
+      font-family: 'Cinzel', serif;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: 1.5px;
+      text-align: center;
+      z-index: 1;
+      margin-top: 2mm;
+    }#cert .intro-text {
+      font-size: 15.5px;
+      color: #334155;
+      text-align: center;
+      line-height: 1.5;
+      max-width: 720px;
+      z-index: 1;
+    }#cert .highlight-box {
+      width: 82%;
+      background-color: rgba(244, 242, 232, 0.85);
+      border: 1.2px dashed var(--gold-accent);
+      border-radius: 6px;
+      padding: 20px 28px;
+      text-align: center;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }#cert .participant-name {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--primary-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding-bottom: 6px;
+      border-bottom: 3.5px solid var(--border-navy);
+      width: 78%;
+      margin-bottom: 8px;
+    }#cert .participant-doc {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }#cert .course-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-dark);
+      text-transform: uppercase;
+      line-height: 1.4;
+      max-width: 720px;
+    }#cert .legal-text {
+      font-size: 12.5px;
+      font-style: italic;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+      max-width: 780px;
+      z-index: 1;
+    }#cert .legal-text strong {
+      font-weight: 700;
+      color: #475569;
+    }#cert .footer {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 1.15fr 1.05fr;
+      align-items: end;
+      gap: 20px;
+      z-index: 1;
+      margin-top: 4mm;
+    }#cert .details-block {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      text-align: left;
+    }#cert .details-block strong {
+      color: var(--text-dark);
+      font-weight: 700;
+    }#cert .footer-logo {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-bottom: 2px;
+    }#cert .signature-block {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }#cert .signature-svg {
+      width: 185px;
+      height: 36px;
+      margin-bottom: 2px;
+      display: block;
+    }#cert .sig-stamp {
+      width: 100%;
+      height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      text-align: center;
+      font-size: 8.4px;
+      line-height: 1.3;
+      color: #334155;
+      margin-bottom: 2px;
+    }#cert .sig-stamp b {
+      font-size: 9.4px;
+      color: #0F172A;
+      text-transform: uppercase;
+    }#cert .signature-line {
+      width: 100%;
+      border-top: 1.2px solid #7A8B9E;
+      margin-bottom: 6px;
+    }#cert .signature-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0F172A;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      margin-bottom: 2px;
+    }#cert .signature-role {
+      font-size: 10.2px;
+      color: #1E293B;
+      font-weight: 400;
+      line-height: 1.25;
+    }
+
+    
+#cert .cxvp{width:100%;overflow:hidden;position:relative}
+#cert .cxvp .certificate-wrapper{transform:scale(var(--s,1));transform-origin:top left}
+#cert .cx-sel{position:absolute;left:0;right:0;bottom:2.2mm;text-align:center;font:6.5px/1.3 ui-monospace,Consolas,monospace;color:#7a8794;z-index:2;padding:0 14mm;word-break:break-all}
+@media print{
+  #cert .cxvp{height:auto !important;overflow:visible}
+  #cert .cxvp .certificate-wrapper{transform:none !important;box-shadow:none;margin:0}
+  @page{size:A4 landscape;margin:0}
+}
+`;
+function certHTML(d){ return `<div class="cxvp" id="cxvp"><div class="certificate-wrapper">
+    <div class="outer-frame">
+      <div class="inner-frame">
+        
+        <!-- Ornamentos dos cantos superiores -->
+        <div class="corner-box left"></div>
+        <div class="corner-box right"></div>
+
+        <!-- Marca d'água central (Escudo Bicolor Suave) -->
+        <svg class="watermark" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M100 10L25 42V105C25 158 57 205 100 220C143 205 175 158 175 105V42L100 10Z" fill="#EFECE0"/>
+          <path d="M100 26L160 51V105C160 148 134 187 100 200V26Z" fill="#FAF9F4"/>
+        </svg>
+
+        <!-- Cabeçalho -->
+        <div class="header">
+          <div class="logo-top">
+            <!-- Ícone Maleta Médica / SST -->
+            <svg width="26" height="24" viewBox="0 0 28 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9 5V3C9 1.89543 9.89543 1 11 1H17C18.1046 1 19 1.89543 19 3V5" stroke="#0B4F8A" stroke-width="2.2"/>
+              <rect x="2" y="5" width="24" height="19" rx="3" fill="#0B4F8A"/>
+              <path d="M14 10V19M9.5 14.5H18.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <span class="logo-top-text">GRUPO GLOBAL</span>
+          </div>
+          <div class="logo-subtitle">SST - SAÚDE E SEGURANÇA NO TRABALHO</div>
+        </div>
+
+        <!-- Título -->
+        <div class="title">CERTIFICADO DE CAPACITAÇÃO</div>
+
+        <!-- Texto Introdutório -->
+        <div class="intro-text">
+          Certificamos para os devidos fins que o(a) colaborador(a) qualificado(a) abaixo participou e<br>
+          concluiu com aproveitamento satisfatório o treinamento mensal obrigatório em SST:
+        </div>
+
+        <!-- Caixa Pontilhada de Destaque -->
+        <div class="highlight-box">
+          <div class="participant-name">${esc(d.nome)}</div>
+          <div class="participant-doc">Documento (RG/CPF): ${esc(d.cpf)}</div>
+          <div class="course-title">
+            ${esc(d.tema)}
+          </div>
+        </div>
+
+        <!-- Embasamento Legal -->
+        <div class="legal-text">
+          Realizado em estrito cumprimento à <strong>Resolução nº 98, de 20 de Abril de 2012 do Conselho Superior da Justiça Trabalho (CSJT)</strong>,<br>
+          atendendo à obrigatoriedade de capacitação mensal em prevenção de acidentes e segurança laboral dentro da jornada de trabalho.
+        </div>
+
+        <!-- Rodapé -->
+        <div class="footer">
+          
+          <!-- Informações do Evento -->
+          <div class="details-block">
+            <div><strong>Carga Horária:</strong> ${esc(d.carga)}</div>
+            <div><strong>Período:</strong> ${esc(d.periodo)}</div>
+            <div><strong>Local:</strong> ${esc(d.local)}</div>
+          </div>
+
+          <!-- Logo Grupo Global Inferior -->
+          <div class="footer-logo">
+            <svg width="160" height="60" viewBox="0 0 260 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Arco fino externo concêntrico ao G -->
+              <path d="M 73 29 A 35.5 35.5 0 1 0 73 75" stroke="#081D58" stroke-width="2.6" stroke-linecap="butt"/>
+              
+              <!-- Letra "G" estilizada -->
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M 69.2 33.4 C 63.7 27.6 55.5 24 46 24 C 29.4 24 16 36.5 16 52 C 16 67.5 29.4 80 46 80 C 57.5 80 67.2 74.1 72.1 65.2 L 72.1 48.5 L 45.5 48.5 L 45.5 56.8 L 62.6 56.8 C 60.4 64.9 53.9 70.6 46 70.6 C 35.2 70.6 26.5 62.3 26.5 52 C 26.5 41.7 35.2 33.4 46 33.4 C 52.3 33.4 57.9 36.1 61.5 40.3 L 69.2 33.4 Z" fill="#081D58"/>
+
+              <!-- Haste vertical do "l" -->
+              <rect x="78.5" y="24.5" width="9.8" height="53" fill="#081D58"/>
+
+              <!-- Letra "o" -->
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M 114.5 39.5 C 102.5 39.5 93.5 47.8 93.5 59 C 93.5 70.2 102.5 78.5 114.5 78.5 C 126.5 78.5 135.5 70.2 135.5 59 C 135.5 47.8 126.5 39.5 114.5 39.5 Z M 114.5 47.8 C 121.2 47.8 125.8 52.5 125.8 59 C 125.8 65.5 121.2 70.2 114.5 70.2 C 107.8 70.2 103.2 65.5 103.2 59 C 103.2 52.5 107.8 47.8 114.5 47.8 Z" fill="#081D58"/>
+
+              <!-- Letra "b" -->
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M 141.5 24.5 L 151.3 24.5 L 151.3 44.8 C 154.2 41.4 158.8 39.5 164.2 39.5 C 175.2 39.5 183.5 47.8 183.5 59 C 183.5 70.2 175.2 78.5 164.2 78.5 C 158.6 78.5 154 76.5 151.3 73.1 L 151.3 77.5 L 141.5 77.5 L 141.5 24.5 Z M 162.5 47.8 C 155.8 47.8 151.3 52.5 151.3 59 C 151.3 65.5 155.8 70.2 162.5 70.2 C 169.2 70.2 173.8 65.5 173.8 59 C 173.8 52.5 169.2 47.8 162.5 47.8 Z" fill="#081D58"/>
+
+              <!-- Letra "a" -->
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M 227 39.5 L 227 77.5 L 217.2 77.5 L 217.2 73.1 C 214.5 76.5 209.9 78.5 204.3 78.5 C 193.3 78.5 185 70.2 185 59 C 185 47.8 193.3 39.5 204.3 39.5 C 209.7 39.5 214.3 41.4 217.2 44.8 L 217.2 39.5 L 227 39.5 Z M 206 47.8 C 199.3 47.8 194.7 52.5 194.7 59 C 194.7 65.5 199.3 70.2 206 70.2 C 212.7 70.2 217.2 65.5 217.2 59 C 217.2 52.5 212.7 47.8 206 47.8 Z" fill="#081D58"/>
+
+              <!-- Haste vertical final do "l" -->
+              <rect x="234.5" y="24.5" width="9.8" height="53" fill="#081D58"/>
+
+              <!-- Palavra "Grupo" em cinza grafite posicionada exatamente acima de "bal" -->
+              <text x="176" y="26" fill="#3B3E45" font-family="'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="18.5" font-weight="700" letter-spacing="-0.4">Grupo</text>
+            </svg>
+          </div>
+
+          <!-- Assinatura Instrutor / TST (Traço caligráfico vetorizado idêntico à imagem) -->
+          <div class="signature-block">
+            <svg class="signature-svg" viewBox="0 0 360 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g stroke="#2F343D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <!-- "A" inicial de Angelica -->
+                <path d="M 18 54 C 24 53, 31 44, 38 29 C 43 18, 48 11, 50 10 C 49 20, 46 37, 45 53"/>
+                <path d="M 27 39 C 34 38, 43 36, 51 35"/>
+                
+                <!-- "ngelica" -->
+                <path d="M 48 48 C 51 40, 54 36, 56 36 C 58 36, 57 45, 56 48 C 59 41, 63 36, 65 36 C 67 36, 65 46, 67 48 C 69 49, 71 47, 73 44"/>
+                <path d="M 82 38 C 79 35, 74 37, 73 43 C 72 47, 75 49, 78 47 C 81 45, 83 40, 84 37 C 82 47, 79 62, 74 66 C 70 69, 67 66, 69 61 C 71 56, 78 51, 86 46"/>
+                <path d="M 86 45 C 91 44, 95 40, 94 37 C 93 35, 89 37, 88 42 C 87 47, 90 49, 95 47"/>
+                <path d="M 95 47 C 101 41, 108 23, 110 14 C 111 11, 109 11, 107 16 C 104 26, 101 42, 102 47 C 103 49, 106 48, 109 44"/>
+                <path d="M 109 44 C 111 40, 112 37, 113 37 C 112 42, 111 47, 113 48 C 115 49, 117 47, 119 44"/>
+                <circle cx="115.5" cy="29.5" r="1.4" fill="#2F343D" stroke="none"/>
+                <path d="M 127 38 C 124 36, 120 38, 119 43 C 118 47, 121 49, 126 47"/>
+                <path d="M 136 38 C 133 36, 128 38, 127 43 C 126 47, 129 49, 132 47 C 135 45, 137 40, 138 37 C 137 42, 136 47, 138 48 C 140 49, 143 46, 145 43"/>
+
+                <!-- "de" menor no meio -->
+                <path d="M 157 40 C 154 38, 151 40, 150 44 C 149 47, 151 49, 154 47 C 157 45, 161 32, 163 26 C 161 34, 158 44, 159 47 C 160 49, 163 47, 166 44"/>
+                <path d="M 165 45 C 169 44, 172 41, 171 39 C 170 37, 167 39, 166 43 C 165 47, 168 49, 172 46"/>
+
+                <!-- "Moraes" -->
+                <path d="M 183 31 C 184 22, 188 14, 191 12 C 190 23, 186 43, 185 52 C 189 41, 196 22, 202 12 C 200 24, 198 40, 199 47 C 200 49, 203 47, 205 44"/>
+                <path d="M 212 37 C 208 37, 205 41, 205 45 C 205 48, 208 49, 211 48 C 214 46, 216 41, 214 38 C 213 36, 211 37, 211 39 C 212 41, 215 41, 218 40"/>
+                <path d="M 218 40 C 220 38, 221 36, 222 36 C 223 37, 225 38, 226 37 C 225 42, 224 47, 226 48 C 228 49, 230 47, 232 44"/>
+                <path d="M 240 38 C 237 36, 233 38, 232 43 C 231 47, 234 49, 237 47 C 239 45, 241 40, 242 37 C 241 42, 240 47, 242 48 C 244 49, 246 47, 248 44"/>
+                <path d="M 248 45 C 253 44, 256 40, 255 37 C 254 35, 250 37, 249 42 C 248 47, 251 49, 256 46"/>
+                <path d="M 256 46 C 259 43, 262 39, 263 36 C 265 39, 267 43, 266 46 C 265 49, 261 49, 260 47"/>
+
+                <!-- "Alves" -->
+                <path d="M 277 53 C 283 52, 290 43, 297 28 C 302 17, 307 11, 309 10 C 308 20, 305 37, 304 52"/>
+                <path d="M 286 38 C 293 37, 302 35, 310 34"/>
+                <path d="M 307 47 C 313 41, 320 23, 322 14 C 323 11, 321 11, 319 16 C 316 26, 313 42, 314 47 C 315 49, 318 47, 320 44"/>
+                <path d="M 320 44 C 322 40, 324 37, 325 37 C 325 41, 324 47, 326 48 C 328 48, 331 43, 333 38 C 334 39, 335 40, 337 40"/>
+                <path d="M 336 44 C 340 43, 343 40, 342 37 C 341 35, 337 37, 336 42 C 335 47, 338 49, 343 46"/>
+                <path d="M 343 46 C 346 43, 349 39, 350 36 C 352 39, 354 43, 353 46 C 352 49, 348 49, 347 47"/>
+              </g>
+            </svg>
+            <div class="signature-line"></div>
+            <div class="signature-name">ANGÉLICA DE MORAES ALVES</div>
+            <div class="signature-role">
+              Téc. Segurança do Trabalho<br>
+              REGISTRO:0111299
+            </div>
+          </div>
+
+          <!-- Assinatura Participante -->
+          <div class="signature-block">
+            <div class="sig-stamp">${d.assinadoEm ? `Assinado eletronicamente por<br><b>${esc(d.nome)}</b><br>CPF ${esc(d.cpfMasc)} - ${esc(d.assinadoEm)}<br>Cod. ${esc(d.selo)}` : ''}</div>
+            <div class="signature-line"></div>
+            <div class="signature-name">PARTICIPANTE</div>
+            <div class="signature-role" style="visibility:hidden">.<br>.</div>
+          </div>
+
+        </div>
+
+      <div class="cx-sel">Código ${esc(d.codigo)} · Selo SHA-256: ${esc(d.hash)}</div>
+      </div>
+    </div>
+  </div></div>`; }
+return { CERT_CSS, certHTML };
+})();
+const sstcSel=new Set();
+function sstcTem(r){ return String(r.status||'').toUpperCase()==='CONCLUIDO' && !!r.codigo_certificado; }
+function sstcDataHora(v){ if(!v) return '—'; const d=new Date(v); return isNaN(d)?'—':d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}).replace(',',' às'); }
+function sstcInfo(){ const n=sstcSel.size; const i=document.getElementById('sstc_info'), b=document.getElementById('sstc_baixar'); if(i) i.textContent=n?n+' certificado(s) selecionado(s)':'Nenhum selecionado'; if(b) b.disabled=!n; }
+function sstap_certTg(id){ id=String(id); sstcSel.has(id)?sstcSel.delete(id):sstcSel.add(id); sstcInfo(); }
+function sstap_certMarcar(){ filtradas().filter(sstcTem).forEach(r=>sstcSel.add(String(r.id))); sstap_filterRows(); }
+function sstcDados(r){
+  const c=colabDe(r)||{}, cu=cursos.find(x=>String(x.id)===String(r.curso_id))||{};
+  const cm=Math.round(Number(cu.carga_horaria_min??cu.duracao_minutos)||0);
+  let carga='—'; if(cm){ if(cm<60) carga=cm+' min'; else { const h=Math.floor(cm/60), m=cm%60; carga=m?`${h}h${String(m).padStart(2,'0')}`:(h===1?'1 Hora':h+' Horas'); } }
+  const dg=String(c.cpf||'').replace(/\D/g,'');
+  return { nome:c.nome||'—', cpf: dg.length===11?dg.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):(dg||'—'), tema:cu.titulo||'—', carga,
+    periodo: r.data_conclusao?new Date(String(r.data_conclusao).slice(0,10)+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}):'—',
+    local: unidadeDe(r)||'—', assinadoEm: r.termo_aceito_em?sstcDataHora(r.termo_aceito_em):'',
+    cpfMasc: dg.length===11?'***.'+dg.slice(3,6)+'.'+dg.slice(6,9)+'-**':'***.***.***-**',
+    selo:String(r.selo_hash||'').slice(0,10).toLowerCase(), codigo:r.codigo_certificado||'—', hash:r.selo_hash||'—' };
+}
+function sstap_certVer(id){
+  const r=insc.find(x=>String(x.id)===String(id)); if(!r) return;
+  const d=sstcDados(r); document.getElementById('sstcTitulo').textContent='Certificado — '+d.nome;
+  if(!document.getElementById('sstcCss')){ const st=document.createElement('style'); st.id='sstcCss'; st.textContent=SSTC.CERT_CSS+'\n@media print{#cert{display:none}}'; document.head.appendChild(st); }
+  const box=document.getElementById('sstcBox'); box.innerHTML=SSTC.certHTML(d);
+  document.getElementById('sstcBaixar1').onclick=()=>sstap_certBaixar([String(id)]);
+  document.getElementById('sstcFechar').onclick=()=>fechar('modalSstcVer');
+  abrir('modalSstcVer');
+  const vp=box.querySelector('.cxvp'); if(vp){ const sc=Math.min(1,(box.clientWidth||900)/1122.5); vp.style.setProperty('--s',sc); vp.style.height=(793.7*sc)+'px'; }
+}
+function sstap_certBaixar(ids){
+  const lista=(ids||[]).map(id=>insc.find(x=>String(x.id)===String(id))).filter(r=>r&&sstcTem(r));
+  if(!lista.length){ sstap_toast('Nenhum certificado para baixar.'); return; }
+  const w=window.open('','_blank'); if(!w){ sstap_toast('O navegador bloqueou a janela. Libere pop-ups para este site e tente de novo.'); return; }
+  const corpo=lista.map(r=>`<div class="sstc-pg">${SSTC.certHTML(sstcDados(r))}</div>`).join('');
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Certificados (${lista.length})</title><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>${SSTC.CERT_CSS}
+body{margin:0;background:#e5e7eb}.sstc-pg{page-break-after:always;break-after:page}.sstc-pg:last-child{page-break-after:auto;break-after:auto}#cert .cxvp{height:auto}#cert .certificate-wrapper{margin:0 auto 12px}
+.sstc-tb{position:sticky;top:0;background:#0f2a33;color:#fff;padding:10px 16px;font:600 13px Inter,Arial,sans-serif;display:flex;justify-content:space-between;align-items:center}.sstc-tb button{border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+@media print{.sstc-tb{display:none}body{background:#fff}#cert .certificate-wrapper{margin:0}}</style></head><body><div class="sstc-tb"><span>${lista.length} certificado(s). Na tela de impressão, escolha “Salvar como PDF”.</span><button onclick="window.print()">⬇ Baixar PDF / Imprimir</button></div><div id="cert">${corpo}</div></body></html>`);
+  w.document.close();
+  try{ if(typeof auditar==='function') auditar('baixou', lista.map(r=>r.id).join(','), `Certificado(s) de treinamento: ${lista.map(r=>r.codigo_certificado).join(', ')}`); }catch(e){}
+}
+function sstap_clearFilters(){ ['sstap_search','sstap_status','sstap_unit','sstap_course'].forEach(id=>{const e=document.getElementById(id); if(e) e.value='';}); const sc=document.getElementById('sstap_socert'); if(sc) sc.checked=false; sstap_filterRows(); }
 function sstap_exportCsv(){
   const rows=filtradas(); if(!rows.length){ sstap_toast('Nada para exportar.'); return; }
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -1810,7 +2216,7 @@ $t('atribLista').onchange=atribConta;
 $t('atribTodos').onclick=()=>{ document.querySelectorAll('#atribLista input:not(:disabled)').forEach(i=>i.checked=true); atribConta(); };
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',sstap_bind); else sstap_bind();
-Object.assign(window,{sstap_toast,sstap_filterRows,sstap_clearFilters,sstap_newCourse,sstap_assignTraining,sstap_exportCsv,sstap_load,sstap_addQ,sstap_delQ,sstap_enviar,sstap_convites});
+Object.assign(window,{sstap_toast,sstap_filterRows,sstap_clearFilters,sstap_newCourse,sstap_assignTraining,sstap_exportCsv,sstap_load,sstap_addQ,sstap_delQ,sstap_enviar,sstap_convites,sstap_certTg,sstap_certMarcar,sstap_certVer,sstap_certBaixar,sstcSel});
 window.sstTrainingTab=function(tab){
   const r=document.getElementById('sstTabRegistros'), o=document.getElementById('sstTabOnline');
   const br=document.getElementById('tabSstRegistros'), bo=document.getElementById('tabSstOnline');
@@ -1874,6 +2280,7 @@ window.sstTrainingTab=function(tab){
     </div>
   </div>
 </div>
+<div class="modal-overlay" id="modalSstcVer"><div class="modal" style="max-width:1000px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><b id="sstcTitulo" style="font-size:15px">Certificado</b><span style="display:flex;gap:8px;white-space:nowrap"><button class="btn" id="sstcBaixar1">⬇ Baixar PDF</button> <button class="btn ghost" id="sstcFechar">Fechar</button></span></div><div id="cert"><div id="sstcBox" style="width:100%"></div></div></div></div>
 <div class="modal-overlay" id="modalAtribTrn">
   <div class="modal" style="max-width:600px;">
     <h2>Atribuir treinamento</h2>
