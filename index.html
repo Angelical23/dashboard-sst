@@ -1524,7 +1524,7 @@
 </div></section></div></div>
 
 <script>(function(){
-let cursos=[], insc=[], carregando=false, carregado=false;
+let cursos=[], insc=[], progMap={}, carregando=false, carregado=false, progTimer=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function sstap_toast(m){ if(typeof toast==='function') toast(m); else alert(m); }
 function colabs(){ try{ return (typeof colaboradores!=='undefined' && Array.isArray(colaboradores))?colaboradores:[]; }catch(e){ return []; } }
@@ -1597,20 +1597,21 @@ function sstap_filterRows(){
   body.innerHTML=rows.map(r=>{
     const c=colabDe(r); const s=statusNorm(r.status);
     const nome=c?c.nome:'Colaborador não localizado';
-    const prog = s==='Concluído'?'<span class="progress"><i style="width:100%"></i></span>100%' : s==='Pendente'?'<span class="progress"><i style="width:0%"></i></span>0%' : s==='Em andamento'?'Em curso':'—';
+    const prog = s==='Concluído'?'<span class="progress"><i style="width:100%"></i></span>100%' : s==='Pendente'?'<span class="progress"><i style="width:0%"></i></span>0%' : s==='Em andamento'?(()=>{ const pp=progMap[String(r.id)]; const v=pp?Math.max(0,Math.min(99,Math.round(Number(pp.percentual_concluido)||0))):null; return v===null?'Em curso':`<span class="progress"><i style="width:${v}%"></i></span>${v}%`; })():'—';
     const nota=r.nota_final!=null?Number(r.nota_final).toLocaleString('pt-BR'):'—';
     return `<tr><td><b>${esc(nome)}</b><small>Atribuído em ${fmtData(r.data_atribuicao)}</small></td><td>${esc(unidadeDe(r)||'—')}</td><td><span class="pill ${pillClass(s)}">${esc(s)}</span></td><td>${prog}</td><td>${esc(nota)}</td><td>${fmtData(r.data_limite)}</td><td style="white-space:nowrap">${s==='Concluído'||s==='Cancelado'?'—':`<button class="btn ghost" style="padding:5px 9px;font-size:11px" onclick="sstap_enviar('${esc(r.id)}','wa')">📲 WhatsApp</button> <button class="btn ghost" style="padding:5px 9px;font-size:11px" onclick="sstap_enviar('${esc(r.id)}','copiar')">🔗 Copiar</button>`}</td></tr>`;
   }).join('')||'<tr><td colspan="7" class="empty-note">Nenhuma inscrição encontrada para os filtros selecionados.</td></tr>';
 }
-async function sstap_load(force){
+async function sstap_load(force, quiet){
   if(carregando||(carregado&&!force)){ renderUnidades(); sstap_filterRows(); return; }
   carregando=true;
   const body=document.getElementById('sstap_rows');
-  if(body) body.innerHTML='<tr><td colspan="7" class="empty-note">Consultando inscrições...</td></tr>';
+  if(body && !quiet) body.innerHTML='<tr><td colspan="7" class="empty-note">Consultando inscrições...</td></tr>';
   try{
     if(typeof supabaseClient==='undefined') throw new Error('Supabase não inicializado');
     cursos=await epiBuscarTudo('sst_cursos','*');
     insc=await epiBuscarTudo('sst_inscricoes','*');
+    try{ const pr=await epiBuscarTudo('sst_progresso','inscricao_id,percentual_concluido,atualizado_em','inscricao_id'); progMap={}; pr.forEach(x=>{ progMap[String(x.inscricao_id)]=x; }); }catch(e){ console.warn('[SST] progresso indisponível (rode supabase_progresso_admin.sql):',e); }
     carregado=true;
     renderCursos(); renderKpis(); sstap_termoRender(); renderUnidades(); sstap_filterRows();
   }catch(err){
@@ -1817,7 +1818,7 @@ window.sstTrainingTab=function(tab){
   r.style.display=tab==='registros'?'block':'none'; o.style.display=tab==='online'?'block':'none';
   if(br) br.className=tab==='registros'?'btn primary':'btn secondary';
   if(bo) bo.className=tab==='online'?'btn primary':'btn secondary';
-  if(tab==='online') sstap_load(false);
+  if(tab==='online'){ sstap_load(false); if(!progTimer) progTimer=setInterval(()=>{ const ol=document.getElementById('sstap_rows'); if(document.hidden||!ol||!ol.offsetParent) return; sstap_load(true,true); },30000); }
 };
 })();</script>
     </section>
