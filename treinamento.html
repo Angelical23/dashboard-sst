@@ -520,6 +520,22 @@ const CERT_CSS = `#cert{--bg-paper:#FAF9F4;--border-navy:#141B2D;--gold-accent:#
       height: 36px;
       margin-bottom: 2px;
       display: block;
+    }#cert .sig-stamp {
+      width: 100%;
+      height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      text-align: center;
+      font-size: 8.4px;
+      line-height: 1.3;
+      color: #334155;
+      margin-bottom: 2px;
+    }#cert .sig-stamp b {
+      font-size: 9.4px;
+      color: #0F172A;
+      text-transform: uppercase;
     }#cert .signature-line {
       width: 100%;
       border-top: 1.2px solid #7A8B9E;
@@ -688,9 +704,10 @@ function certHTML(d){ return `<div class="cxvp" id="cxvp"><div class="certificat
 
           <!-- Assinatura Participante -->
           <div class="signature-block">
+            <div class="sig-stamp">${d.assinadoEm ? `Assinado eletronicamente por<br><b>${esc(d.nome)}</b><br>CPF ${esc(d.cpfMasc)} - ${esc(d.assinadoEm)}<br>Cod. ${esc(d.selo)}` : ''}</div>
             <div class="signature-line"></div>
             <div class="signature-name">PARTICIPANTE</div>
-            <div class="signature-role">Assinado eletronicamente<br>${esc(d.assinadoEm)}</div>
+            <div class="signature-role" style="visibility:hidden">.<br>.</div>
           </div>
 
         </div>
@@ -719,6 +736,8 @@ function mostrarCertificado(nota){
     nome: INFO.colaborador, cpf: cpfFmt(INFO.cpf), tema: cu.titulo, carga,
     periodo: dataExtenso(c.data_conclusao), local: INFO.local || '—',
     assinadoEm: c.termo_aceito_em ? new Date(c.termo_aceito_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).replace(',', ' às') : '',
+    cpfMasc: (() => { const x = String(INFO.cpf || '').replace(/\D/g, ''); return x.length === 11 ? '***.' + x.slice(3, 6) + '.' + x.slice(6, 9) + '-**' : '***.***.***-**'; })(),
+    selo: String(c.hash || '').slice(0, 10).toLowerCase(),
     codigo: c.codigo || '—', hash: c.hash || '—' });
   $('okTermo').innerHTML = c.termo_aceito_em ? `<b>✔ Termo assinado em ${esc(new Date(c.termo_aceito_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).replace(',', ' às'))}</b><span>Certificado liberado, com código ${esc(c.codigo || '')}.</span>` : '';
   $('okTermo').classList.toggle('hide', !c.termo_aceito_em);
