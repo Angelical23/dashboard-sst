@@ -231,9 +231,28 @@ function telaVideo(){
   }else{
     $('erroVideo').textContent = 'O vídeo deste treinamento não está disponível. Avise a Segurança do Trabalho.'; $('erroVideo').classList.remove('hide');
   }
-  if(!tickTimer) tickTimer = setInterval(() => { if(jogando && !document.hidden){ assistidos += 1; } pintaProgresso(); }, 1000);
+  if(!tickTimer) tickTimer = setInterval(() => {
+    /* conta o tempo DO VÍDEO que avançou (respeita velocidade 1,25x/1,5x/2x); salto grande = pulo, não soma */
+    if(jogando && !document.hidden){
+      const pos = posExata(), taxa = taxaAtual();
+      if(ultPosTick != null && pos != null){
+        const d = pos - ultPosTick;
+        if(d > 0 && d <= taxa * 2.5 + 1) assistidos += Math.min(d, taxa * 1.5);
+      }
+      ultPosTick = pos;
+    }else{ ultPosTick = null; }
+    pintaProgresso();
+  }, 1000);
   if(!sendTimer) sendTimer = setInterval(enviarProgresso, 15000);
   document.addEventListener('visibilitychange', () => { if(document.hidden) enviarProgresso(); });
+}
+let ultPosTick = null;
+function posExata(){
+  try{ if(player && player.getCurrentTime) return player.getCurrentTime(); if(mediaEl) return mediaEl.currentTime; }catch(e){}
+  return null;
+}
+function taxaAtual(){
+  try{ const t = player && player.getPlaybackRate ? player.getPlaybackRate() : (mediaEl ? mediaEl.playbackRate : 1); return Math.min(2, Math.max(0.25, t || 1)); }catch(e){ return 1; }
 }
 function posAtual(){
   try{ if(player && player.getCurrentTime) return Math.floor(player.getCurrentTime()); if(mediaEl) return Math.floor(mediaEl.currentTime); }catch(e){}
@@ -256,7 +275,7 @@ async function enviarProgresso(){
   enviando = true;
   try{
     ultimaPos = posAtual();
-    const r = await rpc('trn_progresso', { ...base(), p_assistidos: assistidos, p_posicao: ultimaPos, p_duracao: durAtual() });
+    const r = await rpc('trn_progresso', { ...base(), p_assistidos: Math.floor(assistidos), p_posicao: ultimaPos, p_duracao: durAtual() });
     if(r.ok){
       if(r.segundos != null && r.segundos < assistidos) assistidos = r.segundos;   // o servidor manda: não aceita avanço maior que o tempo real
       if(r.concluido) concluido = true;
