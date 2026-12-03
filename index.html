@@ -1514,7 +1514,7 @@
 <button class="quick-action" onclick="sstap_exportCsv()"><span class="quick-icon">⇩</span><span class="quick-copy"><b>Exportar relatório CSV</b><small>Baixar inscrições filtradas</small></span><span class="quick-arrow">›</span></button>
 </section></div>
 <section class="panel" id="sstap_termoBox" style="display:none"><div class="panel-title"><h2>Aprovados aguardando assinatura do termo</h2><span id="sstap_termoCount"></span></div><div id="sstap_termoLista"></div></section>
-<section class="panel"><div class="panel-title"><h2 id="sstap_inscTitle">Inscrições</h2><span id="sstap_inscriptionCount">Aguardando consulta</span></div><div class="filters"><input id="sstap_search" oninput="sstap_filterRows()" placeholder="Buscar colaborador..."/><select id="sstap_status" onchange="sstap_filterRows()"><option value="">Todos os status</option><option>Pendente</option><option>Em andamento</option><option>Concluído</option><option>Reprovado</option></select><select id="sstap_unit" onchange="sstap_filterRows()"><option value="">Todas as unidades</option></select><button class="btn ghost" onclick="sstap_clearFilters()">Limpar filtros</button></div><div class="table-wrap"><table><thead><tr><th>Colaborador</th><th>Unidade</th><th>Status</th><th>Progresso</th><th>Nota</th><th>Prazo</th><th>Ações</th></tr></thead><tbody id="sstap_rows"></tbody></table></div></section>
+<section class="panel"><div class="panel-title"><h2 id="sstap_inscTitle">Inscrições</h2><span id="sstap_inscriptionCount">Aguardando consulta</span></div><div class="filters"><input id="sstap_search" oninput="sstap_filterRows()" placeholder="Buscar colaborador..."/><select id="sstap_course" onchange="sstap_filterRows()"><option value="">Todos os cursos</option></select><select id="sstap_status" onchange="sstap_filterRows()"><option value="">Todos os status</option><option>Pendente</option><option>Em andamento</option><option>Concluído</option><option>Reprovado</option></select><select id="sstap_unit" onchange="sstap_filterRows()"><option value="">Todas as unidades</option></select><button class="btn ghost" onclick="sstap_clearFilters()">Limpar filtros</button></div><div class="table-wrap"><table><thead><tr><th>Colaborador</th><th>Unidade</th><th>Status</th><th>Progresso</th><th>Nota</th><th>Prazo</th><th>Ações</th></tr></thead><tbody id="sstap_rows"></tbody></table></div></section>
 <section class="panel flow-panel"><div class="panel-title"><h2>Fluxo do treinamento online</h2><span>Etapas previstas</span></div><div class="training-flow">
 <div class="flow-step"><div class="flow-number">01</div><div class="flow-symbol">＋</div><div class="flow-label">Atribuição</div><h3>Selecionar curso</h3><p>Selecionar curso, unidade e colaboradores.</p></div>
 <div class="flow-step"><div class="flow-number">02</div><div class="flow-symbol">✉</div><div class="flow-label">Convite</div><h3>Enviar acesso</h3><p>Gerar link individual e compartilhar.</p></div>
@@ -1572,7 +1572,13 @@ function renderKpis(){
   if(t){ const ids=[...new Set(insc.map(r=>r.curso_id))]; const c=ids.length===1?cursos.find(x=>x.id===ids[0]):null; t.textContent=c?`Inscrições — ${c.titulo}`:'Inscrições'; }
 }
 function unidadeDe(r){ const c=colabDe(r); return (c&&(c.local||c.unidade))||''; }
+function renderCursoFiltro(){
+  const sel=document.getElementById('sstap_course'); if(!sel) return; const atual=sel.value;
+  sel.innerHTML='<option value="">Todos os cursos</option>'+cursos.map(c=>`<option value="${esc(c.id)}">${esc(c.titulo)}</option>`).join('');
+  if(cursos.some(c=>String(c.id)===atual)) sel.value=atual;
+}
 function renderUnidades(){
+  renderCursoFiltro();
   const sel=document.getElementById('sstap_unit'); if(!sel) return; const atual=sel.value;
   const us=[...new Set(insc.map(unidadeDe).filter(Boolean))].sort();
   sel.innerHTML='<option value="">Todas as unidades</option>'+us.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('');
@@ -1582,7 +1588,8 @@ function filtradas(){
   const q=(document.getElementById('sstap_search')?.value||'').toLowerCase();
   const st=document.getElementById('sstap_status')?.value||'';
   const un=document.getElementById('sstap_unit')?.value||'';
-  return insc.filter(r=>{ const c=colabDe(r); const nome=(c&&c.nome)||''; return nome.toLowerCase().includes(q)&&(!st||statusNorm(r.status)===st)&&(!un||unidadeDe(r)===un); });
+  const cu=document.getElementById('sstap_course')?.value||'';
+  return insc.filter(r=>{ const c=colabDe(r); const nome=(c&&c.nome)||''; return nome.toLowerCase().includes(q)&&(!st||statusNorm(r.status)===st)&&(!un||unidadeDe(r)===un)&&(!cu||String(r.curso_id)===cu); });
 }
 function sstap_filterRows(){
   const body=document.getElementById('sstap_rows'); if(!body) return;
@@ -1613,7 +1620,7 @@ async function sstap_load(force){
     ['sstap_kpiTotal','sstap_kpiPending','sstap_kpiProgress','sstap_kpiDone','sstap_kpiFailed'].forEach(id=>{const e=document.getElementById(id); if(e) e.textContent='—';});
   } finally { carregando=false; }
 }
-function sstap_clearFilters(){ ['sstap_search','sstap_status','sstap_unit'].forEach(id=>{const e=document.getElementById(id); if(e) e.value='';}); sstap_filterRows(); }
+function sstap_clearFilters(){ ['sstap_search','sstap_status','sstap_unit','sstap_course'].forEach(id=>{const e=document.getElementById(id); if(e) e.value='';}); sstap_filterRows(); }
 function sstap_exportCsv(){
   const rows=filtradas(); if(!rows.length){ sstap_toast('Nada para exportar.'); return; }
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -1900,7 +1907,7 @@ window.sstTrainingTab=function(tab){
   <div class="modal" style="max-width:860px;">
     <h2>Portal do colaborador</h2>
     <p style="font-size:12px;color:#71808d;margin:0 0 8px;">Cada colaborador tem <b>um link pessoal que não vence</b>. No 1º acesso ele confirma os 3 últimos dígitos do CPF e cria um PIN de 4 números. Depois de 5 erros o acesso é bloqueado até você zerar o PIN. <b>Gerar link novo</b> cancela o link antigo.</p>
-    <div class="search-input-wrap" style="margin-bottom:8px;"><input type="text" id="ptBusca" placeholder="Buscar por Nome ou CPF..."></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><div class="search-input-wrap" style="flex:1 1 260px;margin:0;"><input type="text" id="ptBusca" placeholder="Buscar por Nome ou CPF..."></div><select id="ptLocal" style="flex:1 1 220px;min-width:0;" onchange="ptLocal=this.value;ptLimite=80;ptRender()"><option value="">Todos os locais</option></select></div>
     <div id="ptChips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>
     <div id="ptLista" style="max-height:52vh;overflow:auto;"></div>
     <div class="modal-actions"><button type="button" class="btn" onclick="ptFechar()">Fechar</button></div>
@@ -8283,7 +8290,7 @@ window.waEnviarDoCartao = waEnviarDoCartao;
    Portal do colaborador — painel do administrador
    (link pessoal permanente, PIN, bloqueio; WhatsApp / copiar / zerar PIN / novo link)
    ========================================================= */
-let ptSt = {}, ptWa = '', ptFiltro = 'todos', ptLimite = 80, ptOcupado = false, ptOk = false, ptErro = '';
+let ptSt = {}, ptWa = '', ptFiltro = 'todos', ptLocal = '', ptLimite = 80, ptOcupado = false, ptOk = false, ptErro = '';
 const ptUrl = (tok)=>{ const u = new URL('portal.html', location.href); u.search = ''; u.hash = ''; u.searchParams.set('t', tok); return u.href; };
 async function ptCarregar(){
   try{
@@ -8294,7 +8301,7 @@ async function ptCarregar(){
 }
 async function ptAbrir(){
   if(!ehAdmin()){ toast('Somente administrador gerencia o Portal do colaborador.'); return; }
-  document.getElementById('ptBusca').value = ''; ptFiltro = 'todos'; ptWa = ''; ptLimite = 80;
+  document.getElementById('ptBusca').value = ''; ptFiltro = 'todos'; ptWa = ''; ptLocal = ''; ptLimite = 80;
   document.getElementById('modalPortal').classList.add('open');
   document.getElementById('ptLista').innerHTML = '<div class="empty-note">Carregando...</div>';
   if(!waCarregadoUmaVez) await waCarregar();
@@ -8311,7 +8318,10 @@ function ptRender(){
   const el = document.getElementById('ptLista'); if(!el) return;
   if(!ptOk){ el.innerHTML = `<div class="wa-aviso">Não foi possível carregar (${epiEsc(ptErro)}). Se for a primeira vez, rode o arquivo <b>supabase_portal_colaborador.sql</b> no Supabase (SQL Editor).</div>`; return; }
   const termo = normalizarTexto(document.getElementById('ptBusca').value), termoNum = termo.replace(/\D/g, '');
-  const todos = waAtivos().map(c => ({ c, s: ptSituacao(c) }));
+  const locaisPt = [...new Set(waAtivos().map(c => (c.local || '').trim()).filter(Boolean))].sort();
+  const selL = document.getElementById('ptLocal');
+  if(selL){ selL.innerHTML = '<option value="">Todos os locais</option>' + locaisPt.map(l => `<option value="${epiEsc(l)}">${epiEsc(l)}</option>`).join(''); selL.value = locaisPt.includes(ptLocal) ? ptLocal : ''; if(selL.value !== ptLocal) ptLocal = ''; }
+  const todos = waAtivos().filter(c => !ptLocal || (c.local || '').trim() === ptLocal).map(c => ({ c, s: ptSituacao(c) }));
   const conta = k => todos.filter(x => x.s[0] === k).length;
   document.getElementById('ptChips').innerHTML = [['todos', 'Todos', todos.length], ['sem', 'Sem link', conta('sem')], ['aguard', 'Aguardando 1º acesso', conta('aguard')], ['ativo', 'Ativos', conta('ativo')], ['bloq', 'Bloqueados', conta('bloq')]]
     .map(([k, t, n]) => `<button type="button" class="epi-chip${ptFiltro === k ? ' on' : ''}" onclick="ptFiltro='${k}';ptLimite=80;ptRender()">${t}<b>${n}</b></button>`).join('');
