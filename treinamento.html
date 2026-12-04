@@ -31,6 +31,10 @@
   .passos i.on{background:var(--azul2);} .passos i.ok{background:var(--verde);}
   .video{position:relative;background:#000;border-radius:12px;aspect-ratio:16/9;overflow:hidden;}
   .video iframe,.video video,.video #yt{position:absolute;inset:0;width:100%;height:100%;border:0;}
+  .vtopo{position:absolute;left:0;right:0;top:0;height:58px;z-index:3;background:transparent;}
+  .aviso{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:10px;padding:9px 12px;margin:0 0 10px;font-size:13px;line-height:1.4;}
+  .retomar{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:10px;padding:9px 12px;margin-top:10px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .retomar button{margin:0;width:auto;padding:9px 14px;font-size:13px;white-space:nowrap;}
   .barra{height:9px;background:#e1e8ed;border-radius:9px;overflow:hidden;margin:12px 0 6px;}
   .barra i{display:block;height:100%;width:0;background:var(--verde);transition:width .4s;}
   .linha{display:flex;justify-content:space-between;font-size:12px;color:var(--cinza);gap:10px;}
@@ -100,7 +104,9 @@
   <section class="card hide" id="vVideo">
     <h1 id="tTitulo"></h1>
     <p class="muted" id="tSub"></p>
+    <div class="aviso">▶ <b>Assista aqui, nesta página.</b> Se o vídeo abrir no YouTube ou em outro app, o curso <b>não conta</b>. Se precisar parar, o sistema guarda onde você parou.</div>
     <div class="video" id="videoBox"></div>
+    <div class="retomar hide" id="rowRetomar"><span id="txtRetomar"></span><button class="p" id="btnRetomar" type="button">▶ Continuar de onde parei</button></div>
     <div class="barra"><i id="vbar"></i></div>
     <div class="linha"><span id="vtxt">0% assistido</span><span id="vmsg">Assista até o final para liberar a avaliação</span></div>
     <div class="erro hide" id="erroVideo"></div>
@@ -216,17 +222,17 @@ function telaVideo(){
   const box = $('videoBox'); box.innerHTML = '';
   const id = ytId(c.video_url);
   if(id){
-    box.innerHTML = '<div id="yt"></div>';
+    box.innerHTML = '<div id="yt"></div><div class="vtopo"></div>';
     const iniciar = () => {
       player = new YT.Player('yt', { videoId: id, playerVars: { rel: 0, modestbranding: 1, playsinline: 1, start: Math.max(0, Math.floor(ultimaPos)) },
-        events: { onStateChange: e => { jogando = (e.data === 1); if(e.data === 0) enviarProgresso(); if(e.data === 2) enviarProgresso(); } } });
+        events: { onStateChange: e => { jogando = (e.data === 1); if(e.data === 0) fimDoVideo(); if(e.data === 2) enviarProgresso(); if(e.data === 1) $('rowRetomar').classList.add('hide'); } } });
     };
     if(window.YT && YT.Player) iniciar();
     else { window.onYouTubeIframeAPIReady = iniciar; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s); }
   }else if(/\.(mp4|webm|ogg)(\?|$)/i.test(c.video_url || '')){
     mediaEl = document.createElement('video'); mediaEl.src = c.video_url; mediaEl.controls = true; mediaEl.playsInline = true;
     mediaEl.addEventListener('loadedmetadata', () => { if(ultimaPos > 0) try{ mediaEl.currentTime = ultimaPos; }catch(e){} });
-    mediaEl.addEventListener('play', () => jogando = true); mediaEl.addEventListener('pause', () => { jogando = false; enviarProgresso(); }); mediaEl.addEventListener('ended', () => { jogando = false; enviarProgresso(); });
+    mediaEl.addEventListener('play', () => jogando = true); mediaEl.addEventListener('pause', () => { jogando = false; enviarProgresso(); }); mediaEl.addEventListener('ended', () => { jogando = false; fimDoVideo(); });
     box.appendChild(mediaEl);
   }else{
     $('erroVideo').textContent = 'O vídeo deste treinamento não está disponível. Avise a Segurança do Trabalho.'; $('erroVideo').classList.remove('hide');
@@ -244,7 +250,8 @@ function telaVideo(){
     pintaProgresso();
   }, 1000);
   if(!sendTimer) sendTimer = setInterval(enviarProgresso, 15000);
-  document.addEventListener('visibilitychange', () => { if(document.hidden) enviarProgresso(); });
+  document.addEventListener('visibilitychange', () => { if(document.hidden){ enviarProgresso(); } else { mostraRetomar(); } });
+  mostraRetomar();
 }
 let ultPosTick = null;
 function posExata(){
@@ -267,18 +274,41 @@ function pintaProgresso(){
   const exige = INFO.curso.exige_video !== false;
   const pct = concluido || !exige ? 100 : (ref > 0 ? Math.min(99, Math.max(pctServ, Math.round(assistidos * 100 / ref))) : pctServ);
   $('vbar').style.width = pct + '%'; $('vtxt').textContent = exige ? pct + '% assistido' : 'Vídeo opcional';
-  $('vmsg').textContent = exige ? 'Assista até o final para liberar a avaliação' : 'Você já pode fazer a avaliação';
+  $('vmsg').textContent = !exige || concluido ? 'Você já pode fazer a avaliação' : (faltouTrechos ? 'Você chegou ao final, mas faltou assistir trechos. Volte e assista o que pulou.' : 'Assista até o final para liberar a avaliação');
   $('btnProva').disabled = !(concluido || !exige);
 }
-async function enviarProgresso(){
+let retomarDe = null, faltouTrechos = false;
+function fmtT(s){ s = Math.max(0, Math.floor(s||0)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function mostraRetomar(){
+  if(concluido || !INFO || INFO.status === 'CONCLUIDO') return;
+  const p = Math.max(ultimaPos || 0, posAtual() || 0);
+  if(p < 10 || jogando) return;
+  $('txtRetomar').textContent = 'Você parou em ' + fmtT(p) + '. Seu progresso está salvo.';
+  $('rowRetomar').classList.remove('hide');
+}
+$('btnRetomar').onclick = () => {
+  const p = retomarDe != null ? retomarDe : Math.max(0, ultimaPos || 0); retomarDe = null;
+  try{ if(player && player.seekTo){ player.seekTo(p, true); player.playVideo(); } else if(mediaEl){ mediaEl.currentTime = p; mediaEl.play(); } }catch(e){}
+  ultPosTick = null; $('rowRetomar').classList.add('hide');
+};
+/* fim do vídeo: avisa o servidor, que libera a avaliação sozinho se assistiu o suficiente */
+async function fimDoVideo(){
+  await enviarProgresso(true);
+  if(concluido){ faltouTrechos = false; $('rowRetomar').classList.add('hide'); pintaProgresso(); return; }
+  faltouTrechos = true;
+  const exige = INFO.curso.exige_video !== false;
+  if(exige){ $('txtRetomar').textContent = 'Faltam trechos do vídeo. Assista novamente do início ou dos trechos que pulou.'; $('rowRetomar').classList.remove('hide'); retomarDe = 0; }
+}
+async function enviarProgresso(fim){
+  if(INFO && fim === true){ let t=0; while(enviando && t++<20) await new Promise(r=>setTimeout(r,250)); }
   if(enviando || !INFO || INFO.status === 'CONCLUIDO') return;
   enviando = true;
   try{
     ultimaPos = posAtual();
-    const r = await rpc('trn_progresso', { ...base(), p_assistidos: Math.floor(assistidos), p_posicao: ultimaPos, p_duracao: durAtual() });
+    const r = await rpc('trn_progresso', { ...base(), p_assistidos: Math.floor(assistidos), p_posicao: ultimaPos, p_duracao: durAtual(), p_fim: fim === true });
     if(r.ok){
       if(r.segundos != null && r.segundos < assistidos) assistidos = r.segundos;   // o servidor manda: não aceita avanço maior que o tempo real
-      if(r.concluido) concluido = true;
+      if(r.concluido){ concluido = true; $('rowRetomar').classList.add('hide'); }
       if(r.percentual != null) pctServ = r.percentual;
       pintaProgresso();
     }else if(r.erro){ $('erroVideo').textContent = r.erro; $('erroVideo').classList.remove('hide'); }
