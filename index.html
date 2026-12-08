@@ -2903,6 +2903,7 @@ async function carregarPerfil(session){
       else console.warn('Perfil indisponível:', error.message);
     } else if(data && data.papel) papel = data.papel;
   }catch(e){ console.warn(e); }
+  if(papel === 'rh'){ location.replace('rh.html'); return; }   // perfil RH usa a página própria
   perfilAtual = papel;
   soAppAvaliar(papel);
   document.body.classList.toggle('lider', papel !== 'admin');
