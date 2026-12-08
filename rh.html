@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal RH — Gestão de Pessoas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f2942;
+    --navy-dark: #091a2c;
+    --navy-light: #1a3d63;
+    --emerald: #059669;
+    --emerald-bg: #ecfdf5;
+    --accent: #2563eb;
+    --purple: #7c3aed;
+    --purple-bg: #f3e8ff;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --ok: #16a34a;
+    --ok-bg: #dcfce7;
+    --warn: #d97706;
+    --warn-bg: #fef3c7;
+    --err: #dc2626;
+    --err-bg: #fee2e2;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    display: flex;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* SIDEBAR */
+  .sb {
+    width: 258px;
+    background: var(--navy);
+    color: #cbd5e1;
+    padding: 18px 14px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-right: 1px solid var(--navy-dark);
+  }
+  .brand {
+    padding: 4px 8px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 10px;
+  }
+  .brand small {
+    color: #38bdf8;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+  .brand b {
+    display: block;
+    color: #fff;
+    font-size: 15px;
+    margin-top: 3px;
+    letter-spacing: -0.01em;
+  }
+
+  /* SWITCH AMBIENTE */
+  .amb {
+    display: flex;
+    background: var(--navy-dark);
+    border-radius: 8px;
+    padding: 3px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .amb span {
+    flex: 1;
+    text-align: center;
+    padding: 6px 0;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .amb span.on {
+    background: var(--surface);
+    color: var(--navy);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .amb span.sst-pill:hover { color: #34d399; }
+
+  .sec {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: #7dd3fc;
+    opacity: 0.75;
+    margin: 12px 10px 4px;
+    text-transform: uppercase;
+  }
+  .nv {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #cbd5e1;
+    font-weight: 500;
+    transition: 0.15s;
+    user-select: none;
+  }
+  .nv svg { width: 16px; height: 16px; opacity: 0.85; flex: none; }
+  .nv:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nv.on { background: var(--accent); color: #fff; font-weight: 600; }
+  .nv.on svg { opacity: 1; }
+  .nv em {
+    margin-left: auto;
+    font-style: normal;
+    background: rgba(255,255,255,0.16);
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .nv em.alert { background: var(--err); color: #fff; }
+  .nv em.inss { background: var(--purple); color: #fff; }
+
+  .perm {
+    margin-top: auto;
+    background: rgba(0,0,0,0.22);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #94a3b8;
+  }
+  .perm-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .perm-tag {
+    display: inline-block;
+    background: rgba(5, 150, 105, 0.25);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    font-size: 9.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  /* MAIN */
+  main {
+    flex: 1;
+    padding: 22px 28px;
+    min-width: 0;
+    max-width: 1560px;
+  }
+
+  /* TOPBAR */
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .top-title h1 { font-size: 20px; margin: 0; font-weight: 700; color: var(--navy); letter-spacing: -0.02em; }
+  .top-title p { margin: 3px 0 0; color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+  .sync-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--emerald-bg); color: var(--emerald);
+    border: 1px solid #a7f3d0; padding: 2px 8px; border-radius: 12px;
+    font-size: 10.5px; font-weight: 600;
+  }
+  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); }
+
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .global-filter {
+    border: 1px solid #cbd5e1;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+    cursor: pointer;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #cbd5e1;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text);
+    transition: 0.15s;
+  }
+  .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+  .btn.pri { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .btn.pri:hover { background: var(--navy-light); }
+  .btn.inss-btn { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .btn.sst-btn { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+  .btn.dg { color: var(--err); border-color: #fecaca; background: #fff; }
+  .btn.dg:hover { background: var(--err-bg); }
+  .btn.sm { padding: 5px 9px; font-size: 11px; }
+  .btn svg { width: 14px; height: 14px; }
+
+  /* KPIs EXECUTIVOS (5 COLUNAS) */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 1250px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 800px) { .kpis { grid-template-columns: 1fr; } }
+  .k {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--navy);
+    border-radius: 10px;
+    padding: 13px 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+  .k-head { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+  .k-val { display: flex; align-items: baseline; gap: 7px; margin: 6px 0 4px; }
+  .k-val b { font-size: 24px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+  .k-val small { font-size: 11px; font-weight: 600; }
+  .k-sub { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 4px; }
+  .k.ok { border-left-color: var(--emerald); }
+  .k.warn { border-left-color: var(--warn); }
+  .k.err { border-left-color: var(--err); }
+  .k.inss { border-left-color: var(--purple); }
+  .up { color: var(--ok); font-weight: 700; }
+  .dn { color: var(--err); font-weight: 700; }
+
+  /* CARDS & GRIDS */
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: 1.25fr 1fr; }
+  .g2-eq { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 1050px) { .g2, .g2-eq { grid-template-columns: 1fr; } }
+
+  .p {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+  .p h3 {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--navy);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .p h3 span { font-weight: 500; color: var(--muted); font-size: 11px; }
+
+  /* BARS */
+  .bar { display: flex; align-items: center; gap: 10px; margin: 9px 0; font-size: 12px; }
+  .bar label { width: 175px; flex: none; color: #334155; font-weight: 500; }
+  .bar .t { flex: 1; height: 9px; background: #e2e8f0; border-radius: 6px; overflow: hidden; display: flex; }
+  .bar .t i { display: block; height: 100%; }
+  .bar b { width: 42px; text-align: right; font-size: 12px; }
+
+  /* ALERTS */
+  .al {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .al:last-child { border: 0; padding-bottom: 0; }
+  .al .n {
+    font-size: 15px;
+    font-weight: 800;
+    min-width: 44px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+  .n-err { background: var(--err-bg); color: var(--err); }
+  .n-warn { background: var(--warn-bg); color: var(--warn); }
+  .n-inss { background: var(--purple-bg); color: var(--purple); }
+  .n-info { background: #eff6ff; color: var(--accent); }
+  .al div { flex: 1; }
+  .al b { font-size: 12.5px; color: var(--text); }
+  .al small { display: block; color: var(--muted); font-size: 11px; margin-top: 1px; }
+
+  /* TABLES & BADGES */
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    background: #f8fafc;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  td {
+    padding: 10px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+    font-size: 12.5px;
+  }
+  tr:hover td { background: #f8fafc; }
+  td small { display: block; color: var(--muted); font-size: 11px; margin-top: 1px; }
+
+  .ch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    margin-right: 4px;
+    margin-bottom: 2px;
+  }
+  .ok { background: var(--ok-bg); color: #166534; }
+  .pe { background: var(--warn-bg); color: #92400e; }
+  .vc { background: var(--err-bg); color: #991b1b; }
+  .inss-tag { background: var(--purple-bg); color: #5b21b6; border: 1px solid #ddd6fe; }
+  .rh-tag { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+  .sst-tag { background: var(--emerald-bg); color: #065f46; border: 1px solid #a7f3d0; }
+  .na { background: #f1f5f9; color: #475569; }
+  .esoc { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-family: monospace; font-size: 10px; }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+
+  /* FILTERS & TABS */
+  .fl { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .fl input, .fl select {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 12px;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tabs button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 7px;
+    padding: 6px 13px;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .tabs button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .tabs button.inss-tab.on { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+  /* MODALS */
+  .ov {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 26, 44, 0.65);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 50;
+  }
+  .ov.on { display: flex; }
+  .md {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 22px;
+    width: 100%;
+    max-width: 620px;
+    max-height: 92vh;
+    overflow: auto;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+  }
+  .md h2 { margin: 0 0 4px; font-size: 17px; color: var(--navy); }
+  .md .sub { color: var(--muted); margin-bottom: 14px; font-size: 12px; }
+  .f { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .f label { font-size: 10.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px; text-transform: uppercase; }
+  .f input, .f select, .md textarea {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+  .f .full { grid-column: 1 / -1; }
+  .ft { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  .note { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 12px; font-size: 11.5px; color: #1e3a8a; margin-top: 12px; }
+  .warn-box { background: var(--err-bg); border-color: #fecaca; color: #7f1d1d; }
+  .inss-box { background: var(--purple-bg); border-color: #ddd6fe; color: #4c1d95; }
+  .banner { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; font-size: 12px; color: #92400e; }
+  .audit-log { margin-top: 12px; padding: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; font-size: 11px; color: var(--muted); }
+  .hid { display: none; }
+  .prog { display: flex; gap: 4px; }
+  .prog i { width: 28px; height: 6px; border-radius: 4px; background: #e2e8f0; }
+  .prog i.o { background: var(--emerald); }
+  #login.hid{display:none!important}
+
+  #login{position:fixed;inset:0;z-index:99;background:linear-gradient(135deg,#091a2c,#1a3d63);display:flex;align-items:center;justify-content:center;padding:18px}
+  #login.hid{display:none!important}
+  .lg{background:#fff;border-radius:14px;padding:26px;width:100%;max-width:380px;box-shadow:0 20px 40px #0006}
+  .lg-k{color:#2563eb;font-weight:800;font-size:10px;letter-spacing:.12em}.lg h2{margin:4px 0 2px;color:#0f2942}.lg p{color:#64748b;margin:0 0 14px;font-size:12px}
+  .lg-erro,.erro{background:#fee2e2;border:1px solid #fecaca;color:#7f1d1d;border-radius:8px;padding:9px 11px;font-size:12px;margin-top:10px}
+  #app.hid{display:none!important}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f2942;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw}
+  #toast.on{opacity:1}
+  .amb a.sst-pill{flex:1;text-align:center;padding:6px 0;border-radius:6px;font-size:11px;font-weight:700;color:#94a3b8}
+  .nv em{margin-left:auto}
+  main>section.hid{display:none}
+  .md textarea{font-family:inherit}
+  .f input[type=file]{padding:6px}
+  .f input[type=checkbox],td input[type=checkbox],th input[type=checkbox]{width:auto;min-width:0;padding:0}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .p h3 .btn{margin-left:8px}
+  .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+</style></head><body>
+<div id="login">
+ <div class="lg">
+  <div class="lg-k">GRUPO GLOBAL · PORTAL RH</div>
+  <h2>Gestão de Pessoas</h2><p>Acesso exclusivo do RH. Login separado do SST.</p>
+  <div class="f" style="grid-template-columns:1fr"><div><label>E-MAIL</label><input id="lgEmail" type="email" autocomplete="username" placeholder="rh@empresa.com.br"></div><div><label>SENHA</label><input id="lgSenha" type="password" autocomplete="current-password" placeholder="••••••••"></div></div>
+  <div class="lg-erro hid" id="lgErro"></div>
+  <button class="btn pri" id="lgBtn" style="width:100%;justify-content:center;margin-top:14px;padding:10px">Entrar</button>
+ </div>
+</div>
+
+<div id="app" class="hid" style="display:flex;min-height:100vh;width:100%">
+<aside class="sb">
+  <div class="brand"><small>GRUPO GLOBAL · PORTAL RH</small><b>Gestão de Pessoas</b></div>
+  <div class="amb"><a class="sst-pill" href="index.html" id="lnkSst" style="display:none;text-decoration:none">Ir para SST ↗</a><span class="on">RH</span></div>
+  <div class="sec">Governança</div>
+  <div class="nv on" data-v="geral">▦ Painel Executivo</div>
+  <div class="sec">Gestão de Pessoas</div>
+  <div class="nv" data-v="colab">👥 Colaboradores <em id="emColab">–</em></div>
+  <div class="nv" data-v="pend">⚠ Pendências & Prazos <em class="alert" id="emPend">–</em></div>
+  <div class="nv" data-v="mov">⇄ Admissões e Saídas</div>
+  <div class="sec">Auditoria & Dossiês</div>
+  <div class="nv" data-v="docs">🗂 Fichas e Certificados</div>
+  <div class="perm">
+    <div class="perm-head">🔒 Perfil RH</div>
+    Altera: cadastro, inativação e anexo de ASO.<br>Só vê e baixa: ficha de EPI, OS e certificados.<br>Não acessa: perfis, links, assinaturas em andamento.
+    <div id="usuario" style="margin-top:8px;color:#cbd5e1;word-break:break-all"></div>
+    <div style="margin-top:8px"><button class="btn sm" style="width:100%;justify-content:center" id="btnSair">Sair</button></div>
+  </div>
+</aside>
+
+<main>
+ <div id="carregando" class="banner hid">Carregando dados…</div>
+
+ <section id="v-geral">
+  <div class="top"><div class="top-title"><h1>Painel Executivo — Conformidade RH</h1><p><span id="subBase">—</span><span class="sync-badge"><span class="sync-dot"></span>Integrado ao SST</span></p></div>
+   <div class="top-actions"><select class="global-filter" id="filtroGlobal"></select>
+    <button class="btn" id="btnExpResumo">⬇ Exportar resumo (CSV)</button><button class="btn pri" data-novo>+ Novo Colaborador</button></div></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid g2">
+   <div class="p"><h3>Matriz por Contrato / Posto <span>ordenado por exposição de risco</span></h3>
+    <table><thead><tr><th>CONTRATO / UNIDADE</th><th>EFETIVO</th><th>APTIDÃO</th><th>PENDÊNCIAS</th><th>STATUS</th></tr></thead><tbody id="tbMatriz"></tbody></table></div>
+   <div class="p"><h3>Conformidade por Documento <span>colaboradores ativos</span></h3><div id="barsDocs"></div>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);color:var(--muted);font-size:11px;display:flex;gap:14px;flex-wrap:wrap">
+     <span><span class="dot" style="background:var(--emerald)"></span>Em dia / Assinado</span><span><span class="dot" style="background:var(--warn)"></span>Vence em até 30 dias / Pendente</span><span><span class="dot" style="background:var(--err)"></span>Vencido</span></div></div>
+  </div>
+  <div class="grid g2-eq" style="margin-top:14px">
+   <div class="p"><h3>Movimentação de Headcount <span>admissões vs. desligamentos (6 meses)</span></h3><div id="chart"></div>
+    <div style="color:var(--muted);font-size:11px"><span class="dot" style="background:#0f2942"></span>Admissões <span class="dot" style="background:#94a3b8;margin-left:12px"></span>Desligamentos</div></div>
+   <div class="p"><h3>Plano de Ação Prioritário <span>o que resolver primeiro</span></h3><div id="acoes"></div></div>
+  </div>
+ </section>
+
+ <section id="v-colab" class="hid">
+  <div class="top"><div class="top-title"><h1>Base de Colaboradores</h1><p>Cadastro, documentos, desligamento e histórico</p></div>
+   <div class="top-actions"><button class="btn pri" data-novo>+ Novo Colaborador</button></div></div>
+  <div class="tabs"><button class="on" id="tAt">Ativos</button><button id="tIn">Inativos / Desligados</button></div>
+  <div class="fl"><input id="fBusca" placeholder="Buscar por nome ou CPF..." style="width:250px"><select id="fLocal"></select><select id="fFuncao"></select>
+   <select id="fSit"><option value="">Situação (todas)</option><option value="apto">Apto para posto</option><option value="pend">Com pendência</option><option value="asovenc">ASO vencido</option><option value="asovence">ASO vence em 30 dias</option></select></div>
+  <div class="p" id="boxAt"><table><thead><tr><th>COLABORADOR</th><th>FUNÇÃO / CONTRATO</th><th>ADMISSÃO</th><th>SITUAÇÃO</th><th>DOCUMENTOS</th><th>AÇÕES</th></tr></thead><tbody id="tb"></tbody></table><div id="maisAt" style="text-align:center;margin-top:10px"></div></div>
+  <div class="p hid" id="boxIn"><div class="banner" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a"><strong>Arquivo auditável:</strong> ASOs, ficha de EPI e certificados dos desligados continuam disponíveis para consulta e download pelo Dossiê.</div>
+   <table><thead><tr><th>COLABORADOR</th><th>FUNÇÃO / CONTRATO</th><th>ADMISSÃO</th><th>DESLIGAMENTO</th><th>MOTIVO</th><th>ASO DEMISSIONAL</th><th>AÇÕES</th></tr></thead><tbody id="tbI"></tbody></table></div>
+ </section>
+
+ <section id="v-pend" class="hid">
+  <div class="top"><div class="top-title"><h1>Pendências & Prazos</h1><p>Quem precisa regularizar cada documento. ASO é alçada do RH; EPI, OS e NR-06 são cobrados pelo SST/líder.</p></div>
+   <div class="top-actions"><button class="btn" id="btnExpPend">⬇ Exportar lista (CSV)</button></div></div>
+  <div class="tabs" id="tabsPend"><button class="on" data-d="">Todas</button><button data-d="aso">ASO</button><button data-d="epi">Ficha de EPI</button><button data-d="os">OS</button><button data-d="nr06">NR-06</button></div>
+  <div class="p"><table><thead><tr><th>COLABORADOR</th><th>CONTRATO / FUNÇÃO</th><th>PENDÊNCIA</th><th>PRAZO</th><th>ALÇADA</th><th></th></tr></thead><tbody id="tbPend"></tbody></table><div id="maisPend" style="text-align:center;margin-top:10px"></div></div>
+ </section>
+
+ <section id="v-mov" class="hid">
+  <div class="top"><div class="top-title"><h1>Admissões e Saídas</h1><p>Últimos 60 dias: liberação documental de quem entrou e encerramento de quem saiu</p></div><button class="btn pri" data-novo>+ Nova Admissão</button></div>
+  <div class="grid g2-eq">
+   <div class="p"><h3>Admissões recentes <span>ASO · EPI · OS · NR-06</span></h3><table><tbody id="tbAdm"></tbody></table></div>
+   <div class="p"><h3>Desligamentos recentes <span>motivo e dossiê</span></h3><table><tbody id="tbDes"></tbody></table></div>
+  </div>
+ </section>
+
+ <section id="v-docs" class="hid">
+  <div class="top"><div class="top-title"><h1>Central de Fichas e Certificados</h1><p>Consulte e baixe ASO, ficha de EPI e certificado de cada curso, por colaborador ou em lote</p></div>
+   <button class="btn pri" id="btnLote" disabled>⬇ Baixar selecionados</button></div>
+  <div class="fl"><input id="dBusca" placeholder="Buscar colaborador ou CPF..." style="width:240px">
+   <select id="dTipo"><option value="">Todos os documentos</option><option value="aso">ASO</option><option value="epi">Ficha de EPI</option><option value="cert">Certificado de curso</option></select>
+   <select id="dCurso"><option value="">Todos os cursos</option></select><select id="dLocal"><option value="">Todos os contratos</option></select>
+   <select id="dAss"><option value="">Assinados e pendentes</option><option value="ok">Assinados</option><option value="pend">Pendentes de assinatura</option></select></div>
+  <div class="note" id="dInfo" style="margin:0 0 10px">—</div>
+  <div class="p"><table><thead><tr><th style="width:28px"><input type="checkbox" id="dTodos"></th><th>COLABORADOR</th><th>DOCUMENTO</th><th>CURSO / DETALHE</th><th>DATA</th><th>SITUAÇÃO</th><th>AÇÕES</th></tr></thead><tbody id="tbd"></tbody></table><div id="maisDocs" style="text-align:center;margin-top:10px"></div></div>
+ </section>
+</main>
+</div>
+
+<!-- MODAL NOVO COLABORADOR -->
+<div class="ov" id="mNovo"><div class="md">
+ <h2>Cadastrar Novo Colaborador</h2><div class="sub">O colaborador já aparece no SST, com ficha de EPI, OS e NR-06 como pendentes.</div>
+ <div class="f">
+  <div class="full"><label>NOME COMPLETO *</label><input id="nNome" placeholder="Ex.: Maria da Silva"></div>
+  <div><label>CPF *</label><input id="nCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"></div>
+  <div><label>DATA DE ADMISSÃO *</label><input type="date" id="nAdm"></div>
+  <div><label>FUNÇÃO / CARGO *</label><input id="nFuncao" list="dlFuncao" placeholder="Escolha ou digite uma nova função"><datalist id="dlFuncao"></datalist></div>
+  <div><label>CONTRATO / LOCAL DE TRABALHO *</label><input id="nLocal" list="dlLocal" placeholder="Escolha ou digite um novo local"><datalist id="dlLocal"></datalist></div>
+  <div><label>SETOR</label><input id="nSetor" placeholder="Operacional"></div>
+  <div><label>WHATSAPP (COM DDD)</label><input id="nZap" inputmode="numeric" placeholder="(11) 90000-0000"></div>
+  <div class="full" style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px"><b style="font-size:12.5px;color:var(--navy)">ASO Admissional</b></div>
+  <div class="full"><label>ARQUIVO DO ASO (PDF OU IMAGEM)</label><input type="file" id="nAsoArq" accept=".pdf,image/*"></div>
+  <div><label>DATA DO EXAME</label><input type="date" id="nAso"></div>
+  <div><label>PERIODICIDADE PCMSO</label><select id="nPrazo"><option value="6">6 meses</option><option value="12" selected>12 meses (padrão)</option><option value="24">24 meses</option></select></div>
+  <div class="full"><label>VENCIMENTO CALCULADO</label><input type="date" id="nVal"><div id="nValInfo" style="font-size:11px;color:var(--muted);margin-top:4px">Informe a data do exame ou da admissão para calcular. Pode ajustar na mão.</div></div>
+  <div class="full"><label>Nº DO RECIBO eSOCIAL (OPCIONAL)</label><input id="nRecibo" placeholder="Preencha só se quiser guardar o recibo"></div>
+ </div>
+ <div class="erro hid" id="nErro"></div>
+ <div class="ft"><button class="btn" data-fecha="mNovo">Cancelar</button><button class="btn pri" id="nSalvar">Salvar e Sincronizar</button></div>
+</div></div>
+
+<!-- MODAL EDITAR -->
+<div class="ov" id="mEdit"><div class="md">
+ <h2>Editar cadastro</h2><div class="sub" id="eSub">—</div>
+ <div class="f">
+  <div class="full"><label>NOME COMPLETO</label><input id="eNome"></div>
+  <div><label>FUNÇÃO / CARGO</label><input id="eFuncao" list="dlFuncao"></div>
+  <div><label>CONTRATO / LOCAL</label><input id="eLocal" list="dlLocal"></div>
+  <div><label>SETOR</label><input id="eSetor"></div>
+  <div><label>DATA DE ADMISSÃO</label><input type="date" id="eAdm"></div>
+ </div>
+ <div class="note">O CPF não pode ser alterado aqui. Em caso de erro, fale com o administrador.</div>
+ <div class="erro hid" id="eErro"></div>
+ <div class="ft"><button class="btn" data-fecha="mEdit">Cancelar</button><button class="btn pri" id="eSalvar">Salvar alterações</button></div>
+</div></div>
+
+<!-- MODAL INATIVAR -->
+<div class="ov" id="mIna"><div class="md">
+ <h2>Registrar Desligamento / Inativação</h2><div class="sub" id="inaNome">—</div>
+ <div class="f">
+  <div><label>DATA DO DESLIGAMENTO *</label><input type="date" id="iData"></div>
+  <div><label>MOTIVO *</label><select id="iMotivo"><option>Pedido de demissão</option><option>Dispensa sem justa causa</option><option>Dispensa por justa causa</option><option>Término de contrato</option><option>Transferência de contrato</option><option>Outro</option></select></div>
+  <div class="full"><label>OBSERVAÇÃO INTERNA</label><textarea id="iObs" rows="2"></textarea></div>
+  <div class="full" style="border-top:1px solid var(--border);padding-top:10px"><b style="font-size:12.5px;color:var(--navy)">ASO Demissional</b></div>
+  <div class="full"><label>ANEXAR ASO DEMISSIONAL (PDF/FOTO)</label><input type="file" id="iAsoArq" accept=".pdf,image/*"></div>
+  <div><label>DATA DO EXAME</label><input type="date" id="iAso"></div><div style="align-self:end;font-size:11px;color:var(--muted)">Sem o arquivo agora? Anexe depois pelo Dossiê do inativo.</div>
+ </div>
+ <div class="note warn-box">O colaborador sai da lista de ativos e dos indicadores. Ficha de EPI, certificados e ASOs ficam guardados na aba <strong>Inativos</strong>. Dá para readmitir depois.</div>
+ <div class="erro hid" id="iErro"></div>
+ <div class="ft"><button class="btn" data-fecha="mIna">Cancelar</button><button class="btn dg" id="iSalvar">Confirmar Desligamento</button></div>
+</div></div>
+
+<!-- MODAL ANEXAR ASO -->
+<div class="ov" id="mAso"><div class="md">
+ <h2>Anexar ASO</h2><div class="sub" id="aSub">—</div>
+ <div class="f">
+  <div><label>TIPO DO ASO</label><select id="aTipo"><option value="periodico">Periódico</option><option value="mudanca">Mudança de função</option><option value="retorno">Retorno ao trabalho</option><option value="admissional">Admissional</option><option value="demissional">Demissional</option></select></div>
+  <div><label>DATA DO EXAME</label><input type="date" id="aData"></div>
+  <div class="full"><label>ARQUIVO DO ASO (PDF OU IMAGEM) *</label><input type="file" id="aArq" accept=".pdf,image/*"></div>
+  <div id="aBlocoVal" class="full" style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+   <div><label>PERIODICIDADE PCMSO</label><select id="aPrazo"><option value="6">6 meses</option><option value="12" selected>12 meses (padrão)</option><option value="24">24 meses</option></select></div>
+   <div><label>VENCIMENTO CALCULADO</label><input type="date" id="aVal"></div>
+  </div>
+  <div class="full"><label>Nº DO RECIBO eSOCIAL (OPCIONAL)</label><input id="aRecibo"></div>
+ </div>
+ <div class="note">ASO admissional, periódico, de mudança ou de retorno atualiza o vencimento que o SST acompanha.</div>
+ <div class="erro hid" id="aErro"></div>
+ <div class="ft"><button class="btn" data-fecha="mAso">Cancelar</button><button class="btn pri" id="aSalvar">Salvar ASO</button></div>
+</div></div>
+
+<!-- MODAL DOSSIÊ -->
+<div class="ov" id="mDoc"><div class="md" style="max-width:700px">
+ <h2 id="docNome">—</h2><div class="sub" id="docSub">Dossiê do colaborador</div>
+ <div id="docBody"></div>
+ <div class="audit-log">RH altera só o ASO; os demais documentos são somente leitura. Cada abertura de documento fica registrada na auditoria do sistema.</div>
+ <div class="ft"><button class="btn" data-fecha="mDoc">Fechar</button></div>
+</div></div>
+
+<!-- MODAL CERTIFICADO -->
+<div class="ov" id="mCert"><div class="md" style="max-width:1180px;width:96vw">
+ <h2 id="certTitulo">Certificado</h2><div id="certBox" style="margin-top:8px;overflow:auto"></div>
+ <div class="ft"><button class="btn" data-fecha="mCert">Fechar</button><button class="btn pri" id="certBaixar1">⬇ Baixar PDF</button></div>
+</div></div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script>
+const SUPABASE_URL = "https://nnzqwkhwtphkijlgtwxm.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5uenF3a2h3dHBoa2lqbGd0d3htIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2NTc5NTgsImV4cCI6MjEwMjIzMzk1OH0.nYOD0jnxyyxBTptQRsFrwfQO8haD0-ejMcujQ6IOsQQ";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dBR = iso => { if(!iso) return '—'; const p = String(iso).slice(0,10).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : '—'; };
+function toast(m, ms){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms || 3500); }
+function auditar(acao, registro, resumo){ try{ sb.rpc('registrar_auditoria', { p_acao: acao, p_registro: registro ? String(registro) : null, p_resumo: resumo || '' }).then(() => {}, () => {}); }catch(e){} }
+
+/* ---------- dados ---------- */
+let COLABS = [], EPIRES = {}, ASSIN = new Set(), ASOS = [], CERTS = [];
+const byId = id => COLABS.find(c => String(c.id) === String(id));
+const ehAtivo = c => c.status !== 'INATIVO';
+const hojeISO = () => new Date().toISOString().slice(0,10);
+
+async function carregar(){
+  $('carregando').classList.remove('hid');
+  const r = await Promise.all([sb.rpc('rh_listar'), sb.rpc('rh_epi_resumo'), sb.rpc('rh_assinados'), sb.rpc('rh_asos_todos'), sb.rpc('rh_certificados', { p_id: null })]);
+  const falha = r.find(x => x.error);
+  if(falha) toast('Erro ao carregar dados: ' + falha.error.message, 7000);
+  COLABS = r[0].data || [];
+  EPIRES = {}; (r[1].data || []).forEach(x => EPIRES[x.colaborador_id] = x);
+  ASSIN = new Set((r[2].data || []).map(x => `${x.colaborador_id}|${x.tipo_doc === 'os_sesmt' ? 'os' : x.tipo_doc}|${x.link_assinado}`));
+  ASOS = r[3].data || []; CERTS = r[4].data || [];
+  $('carregando').classList.add('hid');
+  popularFiltros(); renderTudo();
+}
+
+/* ---------- regras de documentos (as mesmas do painel SST) ---------- */
+const DOCS = [{ key:'aso', label:'ASO', assinar:false }, { key:'os', label:'OS', assinar:true }, { key:'epi', label:'EPI', assinar:false }, { key:'nr06', label:'NR-06', assinar:true }];
+const oculto = (c, k) => (c.docs_ocultos || '').split(',').map(s => s.trim()).includes(k);
+function diffDias(s){ if(!s) return null; const h = new Date(); h.setHours(0,0,0,0); const a = new Date(s); a.setHours(0,0,0,0); return Math.round((a - h) / 86400000); }
+function stDoc(data){
+  if(!data) return { k:'nodate', t:'Pend.', dias:null };
+  const d = diffDias(data);
+  if(d < 0) return { k:'bad', t:'Venc.', dias:d };
+  if(d <= 30) return { k:'warn', t:'Vence ' + d + 'd', dias:d };
+  return { k:'ok', t:'OK', dias:d };
+}
+function stCampo(key, c){
+  if(oculto(c, key)) return { k:'oc', t:'—', dias:null };
+  if(key === 'epi'){
+    const r = EPIRES[String(c.id)];
+    if(r && r.n && r.ass === r.n) return { k:'ok', t:'Assinada', dias:null };
+    if(r && r.n) return { k:'ok', t:'OK', dias:null };
+  }
+  const lk = c[key + '_link'], d = DOCS.find(x => x.key === key);
+  if(d.assinar && lk && !c[key + '_data'] && ASSIN.has(`${c.id}|${key}|${lk}`)) return { k:'ok', t:'Assinada', dias:null };
+  return stDoc(c[key + '_data']);
+}
+function situacao(c){
+  const r = { ok:0, warn:0, bad:0, nodate:0, st:{} };
+  DOCS.forEach(d => { const s = stCampo(d.key, c); r.st[d.key] = s; if(s.k !== 'oc') r[s.k]++; });
+  r.apto = r.bad === 0 && r.nodate === 0;
+  r.pend = r.bad + r.warn + r.nodate;
+  return r;
+}
+const CLS = { ok:'ok', warn:'pe', bad:'vc', nodate:'pe', oc:'na' };
+const pills = r => DOCS.map(d => { const s = r.st[d.key]; return s.k === 'oc' ? '' : `<span class="ch ${CLS[s.k]}">${d.label} ${s.t}</span>`; }).join('');
+
+/* ---------- navegação ---------- */
+function vai(v){
+  document.querySelectorAll('main > section').forEach(s => s.classList.add('hid'));
+  $('v-' + v).classList.remove('hid');
+  document.querySelectorAll('.nv').forEach(n => n.classList.toggle('on', n.dataset.v === v));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.nv').forEach(n => n.onclick = () => vai(n.dataset.v));
+function abre(id){ $(id).classList.add('on'); }
+function fecha(id){ $(id).classList.remove('on'); }
+document.addEventListener('click', e => {
+  const f = e.target.closest && e.target.closest('[data-fecha]'); if(f) fecha(f.dataset.fecha);
+  if(e.target.classList && e.target.classList.contains('ov')) e.target.classList.remove('on');
+  if(e.target.closest && e.target.closest('[data-novo]')) abrirNovo();
+});
+
+/* ---------- filtros ---------- */
+const locaisDe = () => [...new Set(COLABS.map(c => (c.local || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const funcoesDe = () => [...new Set(COLABS.map(c => (c.funcao || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+function opts(sel, primeira, lista){ const v = sel.value; sel.innerHTML = `<option value="">${primeira}</option>` + lista.map(x => `<option>${esc(x)}</option>`).join(''); if(lista.includes(v)) sel.value = v; }
+function popularFiltros(){
+  const L = locaisDe(), F = funcoesDe();
+  opts($('filtroGlobal'), 'Todos os Contratos', L); opts($('fLocal'), 'Todos os contratos', L); opts($('fFuncao'), 'Todas as funções', F); opts($('dLocal'), 'Todos os contratos', L);
+  opts($('dCurso'), 'Todos os cursos', [...new Set(CERTS.map(x => x.titulo).filter(Boolean))].sort());
+  $('dlFuncao').innerHTML = F.map(x => `<option value="${esc(x)}">`).join('');
+  $('dlLocal').innerHTML = L.map(x => `<option value="${esc(x)}">`).join('');
+}
+
+/* ---------- PAINEL ---------- */
+function renderPainel(){
+  const loc = $('filtroGlobal').value;
+  const doLoc = c => !loc || (c.local || '').trim() === loc;
+  const at = COLABS.filter(c => ehAtivo(c) && doLoc(c));
+  const S = at.map(c => ({ c, s: situacao(c) }));
+  const mes = hojeISO().slice(0,7);
+  const adm = at.filter(c => (c.admissao_data || '').slice(0,7) === mes).length;
+  const des = COLABS.filter(c => !ehAtivo(c) && doLoc(c) && (c.data_desligamento || '').slice(0,7) === mes);
+  const desSemAso = des.filter(c => !temAsoDem(c.id)).length;
+  const aptos = S.filter(x => x.s.apto).length;
+  const asoBad = S.filter(x => x.s.st.aso.k === 'bad').length, asoWarn = S.filter(x => x.s.st.aso.k === 'warn').length;
+  const comPend = S.filter(x => x.s.pend > 0).length;
+  const pct = at.length ? (aptos * 100 / at.length) : 0;
+  $('subBase').textContent = 'Base sincronizada em ' + new Date().toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' });
+  $('kpis').innerHTML = `
+   <div class="k"><div class="k-head"><span>EFETIVO ATIVO EM POSTO</span></div><div class="k-val"><b>${at.length}</b></div><div class="k-sub"><span>${adm} admissão(ões) no mês</span><span>${loc ? esc(loc) : 'todos os contratos'}</span></div></div>
+   <div class="k ok"><div class="k-head"><span>APTIDÃO OPERACIONAL</span></div><div class="k-val"><b>${pct.toFixed(1).replace('.', ',')}%</b><small style="color:var(--muted)">Meta: 95%</small></div><div class="k-sub"><span>${aptos} aptos</span><span>ASO + OS + EPI + NR-06</span></div></div>
+   <div class="k err"><div class="k-head"><span>ASO VENCIDO / A VENCER</span></div><div class="k-val"><b style="color:var(--err)">${asoBad + asoWarn}</b><small class="dn">${asoBad} vencidos</small></div><div class="k-sub"><span>${asoWarn} vencem em 30 dias</span><span>Alçada do RH</span></div></div>
+   <div class="k inss"><div class="k-head"><span>DESLIGAMENTOS NO MÊS</span></div><div class="k-val"><b style="color:var(--purple)">${des.length}</b></div><div class="k-sub"><span>${des.length - desSemAso} de ${des.length} com ASO demissional</span><span></span></div></div>
+   <div class="k warn"><div class="k-head"><span>COM PENDÊNCIA</span></div><div class="k-val"><b style="color:var(--warn)">${comPend}</b><small style="color:var(--muted)">colaboradores</small></div><div class="k-sub"><span>${at.length ? (comPend * 100 / at.length).toFixed(0) : 0}% do efetivo</span><span></span></div></div>`;
+  $('emColab').textContent = COLABS.filter(ehAtivo).length;
+  $('emPend').textContent = COLABS.filter(c => ehAtivo(c) && situacao(c).pend > 0).length;
+
+  // matriz por contrato
+  const por = {};
+  S.forEach(x => { const l = (x.c.local || '(sem local)').trim(); (por[l] = por[l] || []).push(x); });
+  const linhas = Object.entries(por).map(([l, arr]) => {
+    const ap = arr.filter(x => x.s.apto).length, pc = arr.length ? ap * 100 / arr.length : 0;
+    return { l, n: arr.length, pc, asoBad: arr.filter(x => x.s.st.aso.k === 'bad').length, pend: arr.filter(x => x.s.pend > 0).length };
+  }).sort((a, b) => a.pc - b.pc);
+  $('tbMatriz').innerHTML = linhas.map(x => `<tr><td><b>${esc(x.l)}</b></td><td>${x.n}</td><td><b>${x.pc.toFixed(0)}%</b></td>
+    <td>${x.asoBad ? `<span class="ch vc">${x.asoBad} ASO venc.</span>` : ''}<span class="ch pe">${x.pend} pend.</span></td>
+    <td>${x.pc >= 85 ? '<span class="ch ok">Regular</span>' : x.pc >= 70 ? '<span class="ch pe">Atenção</span>' : '<span class="ch vc">Crítico</span>'}</td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">Sem dados.</td></tr>';
+
+  // barras por documento
+  $('barsDocs').innerHTML = DOCS.map(d => {
+    const c = { ok:0, warn:0, bad:0, nodate:0 }; let n = 0;
+    S.forEach(x => { const s = x.s.st[d.key]; if(s.k !== 'oc'){ c[s.k]++; n++; } });
+    const w = k => n ? (c[k] * 100 / n) : 0;
+    return `<div class="bar"><label>${d.key === 'os' ? 'Ordem de Serviço (OS)' : d.key === 'epi' ? 'Ficha de EPI' : d.key === 'nr06' ? 'Certificado NR-06' : 'ASO'}</label><div class="t"><i style="width:${w('ok')}%;background:var(--emerald)"></i><i style="width:${w('warn') + w('nodate')}%;background:var(--warn)"></i><i style="width:${w('bad')}%;background:var(--err)"></i></div><b>${n ? Math.round(w('ok')) : 0}%</b></div>`;
+  }).join('');
+
+  // gráfico 6 meses
+  const meses = []; const d0 = new Date(); d0.setDate(1);
+  for(let i = 5; i >= 0; i--){ const d = new Date(d0.getFullYear(), d0.getMonth() - i, 1); meses.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
+  const A = meses.map(m => COLABS.filter(c => doLoc(c) && (c.admissao_data || '').slice(0,7) === m).length);
+  const D = meses.map(m => COLABS.filter(c => doLoc(c) && !ehAtivo(c) && (c.data_desligamento || '').slice(0,7) === m).length);
+  const mx = Math.max(1, ...A, ...D), nomes = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  $('chart').innerHTML = `<svg viewBox="0 0 420 165" width="100%">${meses.map((m, i) => {
+    const x = 22 + i * 68, ha = A[i] / mx * 105, hd = D[i] / mx * 105;
+    return `<rect x="${x}" y="${135 - ha}" width="18" height="${ha}" fill="#0f2942" rx="3"/><rect x="${x + 20}" y="${135 - hd}" width="18" height="${hd}" fill="#94a3b8" rx="3"/>
+     <text x="${x + 9}" y="${130 - ha}" font-size="9" fill="#0f2942" text-anchor="middle">${A[i] || ''}</text><text x="${x + 29}" y="${130 - hd}" font-size="9" fill="#64748b" text-anchor="middle">${D[i] || ''}</text>
+     <text x="${x + 6}" y="152" font-size="10" fill="#64748b">${nomes[+m.slice(5) - 1]}</text>`; }).join('')}</svg>`;
+
+  // plano de ação
+  const novos30 = S.filter(x => x.c.admissao_data && diffDias(x.c.admissao_data) >= -30 && x.s.pend > 0).length;
+  const semZap = at.filter(c => !c.tem_whatsapp).length;
+  const desAll = COLABS.filter(c => !ehAtivo(c) && doLoc(c) && !temAsoDem(c.id)).length;
+  const acao = (n, cls, t, sub, btn, fn) => `<div class="al"><span class="n ${cls}">${n}</span><div><b>${t}</b><small>${sub}</small></div><button class="btn sm" onclick="${fn}">${btn}</button></div>`;
+  $('acoes').innerHTML =
+    acao(asoBad, 'n-err', 'ASO vencido', 'RH agenda o exame periódico na clínica', 'Tratar', "irColab('asovenc')") +
+    acao(asoWarn, 'n-warn', 'ASO vence em 30 dias', 'Agendar o exame antes do vencimento', 'Ver', "irColab('asovence')") +
+    acao(novos30, 'n-warn', 'Admitidos há menos de 30 dias com pendência', 'SST/líder: coletar assinaturas de OS, ficha de EPI e NR-06', 'Ver', "vai('mov')") +
+    acao(desAll, 'n-inss', 'Desligados sem ASO demissional anexado', 'RH: anexar o ASO demissional no dossiê do inativo', 'Resolver', "irInativos()") +
+    acao(semZap, 'n-info', 'Cadastros sem WhatsApp', 'Atualizar o telefone para enviar o link digital', 'Ver', "vai('colab')");
+}
+function irColab(sit){ vai('colab'); $('tAt').click(); $('fSit').value = sit; renderColab(); }
+function irInativos(){ vai('colab'); $('tIn').click(); }
+$('filtroGlobal').onchange = renderPainel;
+
+/* ---------- COLABORADORES ---------- */
+let aba = 'at', limiteAt = 150;
+const temAsoDem = id => ASOS.some(a => String(a.colaborador_id) === String(id) && a.tipo === 'demissional' && (a.arquivo_link || a.data_exame));
+function aplicaFiltros(lista){
+  const q = $('fBusca').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  return lista.filter(c => {
+    if(q && !((c.nome || '').toLowerCase().includes(q) || (qd && (c.cpf || '').replace(/\D/g, '').includes(qd)))) return false;
+    if($('fLocal').value && (c.local || '').trim() !== $('fLocal').value) return false;
+    if($('fFuncao').value && (c.funcao || '').trim() !== $('fFuncao').value) return false;
+    const sit = $('fSit').value;
+    if(sit && aba === 'at'){ const s = situacao(c);
+      if(sit === 'apto' && !s.apto) return false; if(sit === 'pend' && !s.pend) return false;
+      if(sit === 'asovenc' && s.st.aso.k !== 'bad') return false; if(sit === 'asovence' && s.st.aso.k !== 'warn') return false; }
+    return true;
+  });
+}
+function renderColab(){
+  $('boxAt').classList.toggle('hid', aba !== 'at'); $('boxIn').classList.toggle('hid', aba !== 'in');
+  $('tAt').classList.toggle('on', aba === 'at'); $('tIn').classList.toggle('on', aba === 'in');
+  $('fSit').style.display = aba === 'at' ? '' : 'none';
+  const nAt = COLABS.filter(ehAtivo).length; $('tAt').textContent = `Ativos em Posto (${nAt})`; $('tIn').textContent = `Inativos / Desligados (${COLABS.length - nAt})`;
+  if(aba === 'at'){
+    const lista = aplicaFiltros(COLABS.filter(ehAtivo)), mostra = lista.slice(0, limiteAt);
+    $('tb').innerHTML = mostra.map(c => { const s = situacao(c);
+      return `<tr><td><b>${esc(c.nome)}</b><small>${esc(c.cpf || '')}</small></td><td>${esc(c.funcao || '—')}<small>${esc(c.local || '—')}</small></td><td>${dBR(c.admissao_data)}</td>
+      <td>${s.apto ? '<span class="ch ok">● Apto para posto</span>' : s.bad ? '<span class="ch vc">● Documento vencido</span>' : '<span class="ch pe">● Com pendência</span>'}</td><td>${pills(s)}</td>
+      <td style="white-space:nowrap"><button class="btn sm pri" onclick="dossie('${c.id}')">Dossiê</button> <button class="btn sm" onclick="abrirEditar('${c.id}')">Editar</button> <button class="btn sm dg" onclick="abrirInativar('${c.id}')">Desligar</button></td></tr>`; }).join('')
+      || '<tr><td colspan="6" style="color:var(--muted)">Nenhum colaborador encontrado.</td></tr>';
+    $('maisAt').innerHTML = lista.length > limiteAt ? `<span style="color:var(--muted);font-size:12px">Mostrando ${limiteAt} de ${lista.length}. </span><button class="btn sm" onclick="limiteAt+=150;renderColab()">Mostrar mais</button>` : `<span style="color:var(--muted);font-size:12px">${lista.length} colaborador(es)</span>`;
+  } else {
+    const lista = aplicaFiltros(COLABS.filter(c => !ehAtivo(c))).sort((a, b) => String(b.data_desligamento || '').localeCompare(String(a.data_desligamento || '')));
+    $('tbI').innerHTML = lista.map(c => `<tr><td><b>${esc(c.nome)}</b><small>${esc(c.cpf || '')}</small></td><td>${esc(c.funcao || '—')}<small>${esc(c.local || '—')}</small></td><td>${dBR(c.admissao_data)}</td><td>${dBR(c.data_desligamento)}</td>
+      <td><span class="ch na">${esc(c.motivo_desligamento || '—')}</span></td><td>${temAsoDem(c.id) ? '<span class="ch ok">Anexado</span>' : '<span class="ch pe">Pendente</span>'}</td>
+      <td style="white-space:nowrap"><button class="btn sm pri" onclick="dossie('${c.id}')">Dossiê</button> <button class="btn sm" onclick="readmitir('${c.id}')">Readmitir</button></td></tr>`).join('')
+      || '<tr><td colspan="7" style="color:var(--muted)">Nenhum desligado encontrado.</td></tr>';
+  }
+}
+$('tAt').onclick = () => { aba = 'at'; renderColab(); }; $('tIn').onclick = () => { aba = 'in'; renderColab(); };
+['fBusca', 'fLocal', 'fFuncao', 'fSit'].forEach(id => $(id).addEventListener(id === 'fBusca' ? 'input' : 'change', () => { limiteAt = 150; renderColab(); }));
+async function readmitir(id){
+  const c = byId(id); if(!c || !confirm(`Readmitir "${c.nome}"? Ele volta para a lista de ativos e para os indicadores.`)) return;
+  const { error } = await sb.rpc('rh_reativar', { p_id: id });
+  if(error){ toast('Erro: ' + error.message, 6000); return; }
+  auditar('alterou', id, `Readmitiu colaborador — ${c.nome}`); toast('Colaborador readmitido.'); await carregar();
+}
+
+/* ---------- PENDÊNCIAS ---------- */
+let pendDoc = '', limitePend = 150;
+function listaPend(){
+  const out = [];
+  COLABS.filter(ehAtivo).forEach(c => { const s = situacao(c);
+    DOCS.forEach(d => { const st = s.st[d.key];
+      if(st.k === 'oc' || st.k === 'ok') return;
+      if(pendDoc && pendDoc !== d.key) return;
+      out.push({ c, d, st, alcada: d.key === 'aso' ? 'RH' : 'SST' }); }); });
+  const peso = x => x.st.k === 'bad' ? 0 : x.st.k === 'warn' ? 1 : 2;
+  return out.sort((a, b) => peso(a) - peso(b) || (a.st.dias ?? 9999) - (b.st.dias ?? 9999));
+}
+function renderPend(){
+  const L = listaPend(), m = L.slice(0, limitePend);
+  $('tbPend').innerHTML = m.map(x => { const prazo = x.st.k === 'bad' ? `Vencido há ${Math.abs(x.st.dias)} dia(s)` : x.st.k === 'warn' ? `Vence em ${x.st.dias} dia(s)` : (x.c.admissao_data ? 'Admitido em ' + dBR(x.c.admissao_data) : 'Sem data');
+    return `<tr><td><b>${esc(x.c.nome)}</b></td><td>${esc(x.c.local || '—')}<small>${esc(x.c.funcao || '—')}</small></td>
+    <td><span class="ch ${x.st.k === 'bad' ? 'vc' : 'pe'}">${x.d.label}${x.st.k === 'bad' ? ' vencido' : x.st.k === 'warn' ? ' a vencer' : ' pendente'}</span></td>
+    <td style="font-weight:600;color:${x.st.k === 'bad' ? 'var(--err)' : 'var(--text)'}">${prazo}</td>
+    <td><span class="ch ${x.alcada === 'RH' ? 'rh-tag' : 'sst-tag'}">Alçada ${x.alcada}</span></td>
+    <td>${x.alcada === 'RH' ? `<button class="btn sm pri" onclick="abrirAso('${x.c.id}')">Anexar ASO</button>` : `<button class="btn sm" onclick="dossie('${x.c.id}')">Dossiê</button>`}</td></tr>`; }).join('')
+    || '<tr><td colspan="6" style="color:var(--muted)">Nenhuma pendência. 🎉</td></tr>';
+  $('maisPend').innerHTML = L.length > limitePend ? `<button class="btn sm" onclick="limitePend+=150;renderPend()">Mostrar mais (${L.length - limitePend})</button>` : `<span style="color:var(--muted);font-size:12px">${L.length} pendência(s)</span>`;
+}
+document.querySelectorAll('#tabsPend button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabsPend button').forEach(x => x.classList.remove('on')); b.classList.add('on'); pendDoc = b.dataset.d; limitePend = 150; renderPend(); });
+
+/* ---------- ADMISSÕES E SAÍDAS ---------- */
+function renderMov(){
+  const adm = COLABS.filter(c => ehAtivo(c) && c.admissao_data && diffDias(c.admissao_data) >= -60).sort((a, b) => String(b.admissao_data).localeCompare(String(a.admissao_data)));
+  $('tbAdm').innerHTML = adm.map(c => { const s = situacao(c), ok = DOCS.filter(d => s.st[d.key].k === 'ok').length, tot = DOCS.filter(d => s.st[d.key].k !== 'oc').length;
+    return `<tr><td><b>${esc(c.nome)}</b><small>Admissão ${dBR(c.admissao_data)} · ${esc(c.funcao || '—')}</small></td><td><div class="prog">${DOCS.map(d => `<i class="${s.st[d.key].k === 'ok' ? 'o' : ''}"></i>`).join('')}</div></td>
+    <td>${ok === tot ? '<span class="ch ok">Completo</span>' : `<span class="ch pe">${ok}/${tot}</span>`}</td><td style="text-align:right"><button class="btn sm" onclick="dossie('${c.id}')">Dossiê</button></td></tr>`; }).join('') || '<tr><td style="color:var(--muted)">Nenhuma admissão nos últimos 60 dias.</td></tr>';
+  const des = COLABS.filter(c => !ehAtivo(c) && c.data_desligamento && diffDias(c.data_desligamento) >= -60).sort((a, b) => String(b.data_desligamento).localeCompare(String(a.data_desligamento)));
+  $('tbDes').innerHTML = des.map(c => `<tr><td><b>${esc(c.nome)}</b><small>${esc(c.local || '—')}</small></td><td>${dBR(c.data_desligamento)}<small>${esc(c.motivo_desligamento || '')}</small></td>
+    <td style="text-align:right"><button class="btn sm ${temAsoDem(c.id) ? 'pri' : 'dg'}" onclick="dossie('${c.id}')">${temAsoDem(c.id) ? 'Dossiê' : 'Falta ASO dem.'}</button></td></tr>`).join('') || '<tr><td style="color:var(--muted)">Nenhum desligamento nos últimos 60 dias.</td></tr>';
+}
+
+/* ---------- ARQUIVOS (link temporário, o bucket é privado) ---------- */
+const caminhoDoLink = link => { const m = String(link || '').split('?')[0].match(/\/object\/public\/documentos\/(.+)$/); return m ? decodeURIComponent(m[1]) : null; };
+async function urlTemp(link, baixar){
+  const cam = caminhoDoLink(link); if(!cam) return link;
+  const { data, error } = await sb.storage.from('documentos').createSignedUrl(cam, 600, baixar ? { download: true } : undefined);
+  if(error || !data) throw new Error('não foi possível liberar o arquivo (' + ((error && error.message) || 'sem acesso') + ')');
+  return data.signedUrl;
+}
+async function abrirArquivo(link, baixar, quem){
+  const w = baixar ? null : window.open('', '_blank');
+  try{
+    const u = await urlTemp(link, baixar);
+    auditar('ver_documento', null, `${quem || ''} | ${caminhoDoLink(link) || link}`);
+    if(baixar){ const a = document.createElement('a'); a.href = u; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }
+    else if(w) w.location = u; else window.open(u, '_blank');
+  }catch(e){ if(w) w.close(); toast('Erro: ' + e.message, 6000); }
+}
+async function subirAso(file){
+  const ext = (file.name.match(/\.[^.]+$/) || [''])[0];
+  const cam = `aso/${crypto.randomUUID()}${ext}`;
+  const { error } = await sb.storage.from('documentos').upload(cam, file, { upsert: false });
+  if(error) throw error;
+  return sb.storage.from('documentos').getPublicUrl(cam).data.publicUrl;
+}
+
+/* ---------- FICHA DE EPI (PDF gerado igual ao do SST) ---------- */
+const epiColab = id => byId(id);
+const formatCPF = cpf => cpf || '-';
+const EPI_LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/4QA6RXhpZgAATU0AKgAAAAgAA1EQAAEAAAABAQAAAFERAAQAAAABAAAAAFESAAQAAAABAAAAAAAAAAD/2wBDAA0JCgsKCA0LCwsPDg0QFCEVFBISFCgdHhghMCoyMS8qLi00O0tANDhHOS0uQllCR05QVFVUMz9dY1xSYktTVFH/2wBDAQ4PDxQRFCcVFSdRNi42UVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVH/wAARCAA+AKQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD06kzRmszXNbtNFszNcEljxHGvLOfQUJXA0iwA5OBVSbVtOgOJb2BD6FxXJTQarq8P23XNQ/sqwPK28bYYj3NZrXngWzbb5Ml2w6uctn860VO+xLkegQanYXBxDeQyH0VxVvNeaxz+Br9tqGWykPRlJXH41pI+seH4hdWd1/bGk/xLnMiD2Peh07AmdxmlqhpOqWurWaXVpJuRuo7qfQ1ezWbKFooooAKKM0maAFoozSHoaAILi+tbYgTzxxk9AzYqVJFkQOhDKeQQeDXDJGLma/lmghu78TFDHcvtCR+oplnq+pTNaWFgsVlF5hjDD5g2PQ0Ad/SbvauObXbyLQ755LlPtUU/lLxzjPpVWDVtaexm1Jr+FY4ZMCFl5f2oA7vPWjINcO2u6peQ3V/DdQ2kdrjFtIPmb611+n3BurKC4ZdpkQMV9KALVFJRQIjmmSCF5XOERSxPsK4K3uobh7rxbqwzBESlnEen1+proPHNy0HhqdUJDSkRjHua4rx6/wBjsNK0mPiOOIOwHc1tTjcmTOe1bV9Q1++3zM77mxHCvQe2K2tP+H+sXcIllaO3BHCt1rW+GWjxSLNqsyB2Vtkee3qa9Gq6lXlfLEmMebVnj2qeA9YsITIqpcxjk+X1/KmeDLvV4NaW1sEZ0Y4mif7oHfPpXsmR6iq8FlaW00ksEMcckn32UYLVPtm1aSHyW2MDxCy+GvD9zdaXFHBKzhjxkZPWq3gHXr/XI7xr51YxMoXaMdas/ETnwnP/ALy/zrD+E/8AqtR/3l/lQknTb6g371j0SiuN8VeN4tIma0s0E10v3ifurXKx/EDX43EsiRNGecFCAfxqI0pNXG5JHrh61wvjzxLqei6hbw2LoqSRljuXPOa2PC/iq21+Mpt8q5UfMh/pXH/FXnV7P/rif51VOPv2aCUtND0Dw/dy32iWl1OQZJEBYitKvJIfHF/babbWOm26gxIAzsu4k1b0j4iXsdysWqRK8ZOC6jBWiVGV2wU0d7faHp2oS+bcW4MndgcE1Mul2SNblLdV+z58sAcLU0FxFPbLcRuDEy7g3bFef6/8Q5kunt9JjQqpwZXGcn2FRGEpOyG5JHY3Xh3S7u4a4ltgZG5JzjJ9ap6f4WtotxvFWZhKXQDoB2yK46x+Ieq27Y1C3WRCDghdpB7Vq+FPGeoazra2VxFEsbKTlRzVOlJK4KaZQ8T6zb2XiSS3fS4ZnXbtfOM/Ud69Htm3W8TYAygOB0HFeQeOP+Rzm+qV6/af8ecH+4v8qdSKjGNuoou7JqKKK5izmfH0bN4caRRnypFc/TNcd8RUMk+m3q/6uSAAH3r0zUrNNQ0+e0fpKpWuEjsm1vw/ceH7j5dS04/us9WHaumnK1n2Iki58L72J9JmssjzI33Y9Qa6zWC40e7MZO/yjjb1zXien319oWqebFmKeI7XRu/tXoen/EXS5oQL2N4ZMfNgZBq6tJ83NHUUZWVmeeLc61jmS9z6fNTH1HUkYq95cKR1DOQa9C1X4gaXFbsNPgM0xHyllwB71wVla3niHWhEoLyzNukYDhR3NbRk7XkjNrXQ6qQzyfC55Lh3dnkyC5ycZp/w1lMOl6xKvVQGH4A1teM7OPT/AAKbWMDZFtX61k/CyNZrTVI25Viqn8jWV06bfmVrc53wpZR634pUXh3KS0jKf4ua9auNJ0+4tGtntYjGRtxtHFeTahb3/hDxJ56L8qsWjYjhlPauguviUGsisFkVnK9SeB70VFKTTixxaS1Od00to3jdIoGJVLjy8eq5rY+Kn/IVsz6wn+dVfBGj3Or68upTq3kROZGcj7zVa+KpA1ezzx+6I5+tVde0QtbXOr8F6NZWmg28ohRpZl3s7DJrnfiZpFpBDBfwRpE7NscKMbhVHw145fSLJbK8gaWNB8jDqP8A61ZviXxFc+J7yKGKArGpxHEOST6mpjGXtOZvQbd1Y6HStRnT4X3jBjvjzGp9iaofDfSra/1Gee4RZPs6jap6ZNddpfhryvBb6TKcSzIS3sxrzzSNSvvCOtSLJEcj5ZIzxuHqKcXzKSiJqzVz1PX9GstR0ieKSCMEISrgYKkV5x8OuPFcY9EYVo638QmvtPe0sbVo3lG1nY5wO+Kzfhzj/hKY8HJ2E0RjKNN8w205KxH44/5HOb6rXr9p/wAecH/XNf5V5B45x/wmc2T3SvX7T/jzg/65r/Ks6nwxKjuyaiiiuUsK5zxHoEt1PHqmlyeRqcHRu0g/umukpMVonYDzq8fRtfcW+uW50vVF48zGAx9c96oS/Du5c7rTUreWM9Ca9I1DSrDUo9l5bJKPUjkfjWWng3Ro/wDVpcR+y3DgfzrVVLbEONzjIvh88R3ahqkEMQ64PNadpeWWmI2meFLU3d6/yvckZVfcmugbwZortmWKeX2knZh/OtiysLSwiEVrAkSDsoxQ6l1Zgo2KNppLTaKllrMgvXPMhYcE1Y03R9P0oSCxt1h8z723vV7Apayu9irFW90+01CEw3cCTJ6MOlY0fgfw9HL5gsQec7Sxx+VdHRQpNaILJkUFvDbxLFBGsca8BVGAKpaloemapIkl9apM6DapbsK0qKLvcLGLeeFdEvIY4pbGPEYwpXggU/S/Dek6S++ztEST++eT+ta9FHM9rhyobtrP1PQtM1YD7bapIR0bofzrSopLTYb1MOw8JaJYMWhskLEFSW5ODU9j4d0nTrn7RaWaRS9NwzWrRTcm+orIybzw5pF9dG6ubJJJj1c9a00QIgVeABgCn0UXbGJRS4oqLAf/2Q==';
+const EPI_DOC = { cod:'SST-EPI-002', rev:'02', data:'25/11/2026' };
+async function epiGerarPdfBytes(colabId){
+  const c = epiColab(colabId);
+  const rE = await sb.rpc('rh_epi_entregas', { p_id: colabId }); if(rE.error) throw rE.error; const ent = rE.data || [];
+  const rF = await sb.rpc('rh_epi_ficha', { p_id: colabId }); const fi = rF.data || null;
+  const { PDFDocument, StandardFonts, rgb } = PDFLib;
+  const pdf = await PDFDocument.create();
+  const F = await pdf.embedFont(StandardFonts.Helvetica), FB = await pdf.embedFont(StandardFonts.HelveticaBold), FC = await pdf.embedFont(StandardFonts.Courier);
+  const logo = await pdf.embedJpg(Uint8Array.from(atob(EPI_LOGO.split(',')[1]), ch => ch.charCodeAt(0)));
+  const azul = rgb(0.06, 0.27, 0.6), cinza = rgb(0.45, 0.45, 0.45), preto = rgb(0.1, 0.1, 0.1), linha = rgb(0.55, 0.55, 0.55);
+  const W = 595.28, H = 841.89, M = 36;
+  const safe = (t)=>{ t = String(t == null ? '' : t); try{ F.widthOfTextAtSize(t, 8); return t; }catch(e){ return t.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7E]/g, '?'); } };
+  const dataBR = (iso)=> iso ? String(iso).slice(0,10).split('-').reverse().join('/') : '';
+  let pg = pdf.addPage([W, H]), y = H - M;
+
+  const txt = (t, x, yy, o = {})=>{ pg.drawText(safe(t), { x, y: yy, size: o.s || 8, font: o.f || (o.b ? FB : F), color: o.c || preto }); };
+  const centro = (t, x, w, yy, o = {})=>{ const f = o.b ? FB : F, s = o.s || 8; t = safe(t); txt(t, x + (w - f.widthOfTextAtSize(t, s)) / 2, yy, o); };
+  const caixa = (x, yy, w, h, o = {})=> pg.drawRectangle({ x, y: yy, width: w, height: h, borderColor: linha, borderWidth: .6, color: o.fill });
+  const quebra = (t, larg, s)=>{
+    const ps = safe(t).split(' '), ls = []; let at = '';
+    ps.forEach(p => { const x = at ? at + ' ' + p : p; if(F.widthOfTextAtSize(x, s) > larg && at){ ls.push(at); at = p; } else at = x; });
+    if(at) ls.push(at); return ls;
+  };
+  const dataHora = (iso)=>{ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }); };
+
+  // cabeçalho
+  const hh = 54, lw = 110, cw = 120;
+  caixa(M, y - hh, W - 2*M, hh);
+  pg.drawLine({ start:{ x:M + lw, y }, end:{ x:M + lw, y: y - hh }, thickness:.6, color:linha });
+  pg.drawLine({ start:{ x:W - M - cw, y }, end:{ x:W - M - cw, y: y - hh }, thickness:.6, color:linha });
+  const ls = Math.min((lw - 14) / logo.width, (hh - 10) / logo.height);
+  pg.drawImage(logo, { x: M + (lw - logo.width * ls) / 2, y: y - hh + (hh - logo.height * ls) / 2, width: logo.width * ls, height: logo.height * ls });
+  centro('FICHA DE CONTROLE E ENTREGA DE EPI', M + lw, W - 2*M - lw - cw, y - 22, { b:true, s:12, c:azul });
+  centro('Sistema de Gestao de Seguranca e Saude no Trabalho - Norma Regulamentadora NR-6', M + lw, W - 2*M - lw - cw, y - 36, { s:6.5, c:cinza });
+  txt('COD: ' + EPI_DOC.cod, W - M - cw + 8, y - 20, { b:true, s:7.5 });
+  txt('REVISAO: ' + EPI_DOC.rev, W - M - cw + 8, y - 32, { b:true, s:7.5 });
+  txt('DATA: ' + EPI_DOC.data, W - M - cw + 8, y - 44, { b:true, s:7.5 });
+  y -= hh + 18;
+
+  // identificação
+  txt('1. IDENTIFICACAO DO TRABALHADOR', M, y, { b:true, s:9, c:azul }); y -= 8;
+  const cpfTxt = c ? formatCPF(c.cpf) : '';
+  const idl = [
+    [['Nome Completo:', c ? c.nome : ''], ['CPF:', cpfTxt]],
+    [['Funcao / Cargo:', c ? c.funcao : ''], ['Setor:', c ? c.setor : '']],
+    [['Data de Admissao:', c ? dataBR(c.admissao_data) : ''], ['CBO:', c ? c.cbo : '']]
+  ];
+  const tw = W - 2*M, rh = 20, wl = [88, tw * .43 - 88, 40, tw * .57 - 40 - 0];
+  idl.forEach(par=>{
+    let x = M; y -= rh;
+    par.forEach((cel, k)=>{
+      const wA = k === 0 ? 88 : 40, wB = k === 0 ? tw * .55 - 88 : tw * .45 - 40;
+      caixa(x, y, wA, rh, { fill: rgb(.93, .94, .96) }); txt(cel[0], x + 4, y + 7, { b:true, s:7.5 }); x += wA;
+      caixa(x, y, wB, rh); let v = safe(cel[1] || ''); while(v.length > 1 && F.widthOfTextAtSize(v, 8) > wB - 8) v = v.slice(0, -1);
+      txt(v, x + 4, y + 7, { s:8 }); x += wB;
+    });
+  });
+  y -= 18;
+
+  // declaração
+  txt('2. DECLARACAO DE RESPONSABILIDADE E COMPROMISSO', M, y, { b:true, s:9, c:azul }); y -= 12;
+  [ 'Em cumprimento ao disposto na Norma Regulamentadora NR-6 do Ministerio do Trabalho e Emprego, declaro para os devidos fins que recebi gratuitamente os Equipamentos de Protecao Individual (EPIs) abaixo listados, estando novos, higienizados e em perfeitas condicoes operacionais. Assumo o compromisso formal de:',
+    'a) Utiliza-los obrigatoriamente apenas para as finalidades a que se destinam durante toda a minha jornada laboral;',
+    'b) Responsabilizar-me pela guarda, higienizacao diaria e conservacao adequada de cada item;',
+    'c) Comunicar imediatamente ao SESMT ou a chefia direta qualquer dano, extravio ou alteracao que os torne improprios para o uso;',
+    'd) Estar ciente de que a nao utilizacao intencional constitui ato de insubordinacao, sujeito as sancoes previstas no Art. 482 da CLT, e que danos decorrentes de uso negligente ou extravio intencional poderao gerar coparticipacao financeira, conforme Art. 462 da CLT.'
+  ].forEach(p => { quebra(p, tw, 7.5).forEach(l => { txt(l, M, y, { s:7.5 }); y -= 9.5; }); y -= 2.5; });
+  y -= 8;
+
+  // tabela
+  txt('3. REGISTRO INDIVIDUAL DE ENTREGA, SUBSTITUICAO E DEVOLUCAO', M, y, { b:true, s:9, c:azul }); y -= 6;
+  const cols = [ ['Data', .10], ['Descricao do EPI', .19], ['N C.A.', .08], ['Qtde', .06], ['Tipo', .07], ['Assinatura do trabalhador', .40], ['Visto', .10] ];
+  const cab = ()=>{
+    y -= 20; let x = M;
+    cols.forEach(([t, p])=>{ const w = tw * p; pg.drawRectangle({ x, y, width:w, height:20, color: azul, borderColor: rgb(1,1,1), borderWidth:.5 }); centro(t.toUpperCase(), x, w, y + 7, { b:true, s:6.5, c: rgb(1,1,1) }); x += w; });
+  };
+  cab();
+  const sigH = 34, selH = 56;
+  const ajusta = (t, sz, larg, f = F)=>{ let v = safe(t); while(v.length > 1 && f.widthOfTextAtSize(v, sz) > larg) v = v.slice(0, -1); return v; };
+  for(const r of (ent || [])){
+    const selo = !!r.assinatura_hash, rh = selo ? selH : sigH;
+    if(y - rh < M + 110){ pg = pdf.addPage([W, H]); y = H - M; cab(); }
+    y -= rh; let x = M;
+    const vals = [dataBR(r.data_entrega), (r.descricao || '').toUpperCase(), r.ca || '', r.qtde || '', r.legado ? 'L' : (r.tipo || 'E'), null, r.visto || ''];
+    for(let k = 0; k < cols.length; k++){
+      const w = tw * cols[k][1]; caixa(x, y, w, rh);
+      if(k === 5){
+        if(selo){
+          const leg = !!r.legado, bx = x + 3, bw = w - 6, bh = rh - 6;
+          pg.drawRectangle({ x: bx, y: y + 3, width: bw, height: bh, borderColor: leg ? rgb(.85,.47,.02) : rgb(.17,.42,.69), borderWidth:.6, color: leg ? rgb(1,.98,.92) : rgb(.96,.97,.98) });
+          txt(leg ? 'POSSE CONFIRMADA ELETRONICAMENTE' : 'ASSINADO ELETRONICAMENTE', bx + 3, y + rh - 11, { b:true, s:5.6, c: leg ? rgb(.71,.33,.04) : rgb(.1,.53,.33) });
+          if(r.assinatura_img){
+            try{
+              const im = await pdf.embedPng(Uint8Array.from(atob(r.assinatura_img.split(',')[1]), ch => ch.charCodeAt(0)));
+              const sc = Math.min(52 / im.width, 15 / im.height);
+              pg.drawImage(im, { x: bx + bw - im.width * sc - 3, y: y + rh - 4 - im.height * sc, width: im.width * sc, height: im.height * sc });
+            }catch(e){}
+          }
+          const cpfM = c && c.cpf ? String(c.cpf).replace(/\D/g, '') : '';
+          const cpfT = cpfM.length === 11 ? '***.' + cpfM.slice(3, 6) + '.' + cpfM.slice(6, 9) + '-**' : '***';
+          const dh = (iso)=>{ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR'); };
+          const L = [
+            (c ? c.nome : '') + ' (CPF: ' + cpfT + ')',
+            'Entrega fisica: ' + dataBR(r.data_entrega) + '  |  Assinatura digital: ' + dh(r.assinado_em),
+            'Autenticacao: ' + (r.assinatura_auth || 'Rubrica') + '  |  IP: ' + (r.assinado_ip || '-')
+          ];
+          L.forEach((t, n) => txt(ajusta(t, 5.2, bw - 6), bx + 3, y + rh - 19 - n * 7, { s:5.2 }));
+          txt(ajusta('Hash SHA-256:', 4.8, 60), bx + 3, y + 12, { b:true, s:4.8 });
+          txt(r.assinatura_hash, bx + 3, y + 6, { s:4.6, f:FC });
+        } else {
+          if(r.assinatura_img){
+            try{
+              const im = await pdf.embedPng(Uint8Array.from(atob(r.assinatura_img.split(',')[1]), ch => ch.charCodeAt(0)));
+              const sc = Math.min((w - 10) / im.width, 20 / im.height);
+              pg.drawImage(im, { x: x + (w - im.width * sc) / 2, y: y + 11, width: im.width * sc, height: im.height * sc });
+            }catch(e){}
+          }
+          if(r.assinado_em) centro(dataHora(r.assinado_em), x, w, y + 3, { s:5.5, c:cinza });
+        }
+      } else if(k === 1 && selo){
+        quebra(vals[1], w - 6, 7).slice(0, 4).forEach((l, n) => txt(l, x + 3, y + rh - 12 - n * 8.5, { s:7 }));
+      } else if(k === 4 && r.legado){
+        centro('L', x, w, y + rh / 2 + 1, { b:true, s:8, c: rgb(.57,.25,.04) }); centro('Legado', x, w, y + rh / 2 - 8, { s:5.5, c:cinza });
+      } else {
+        let v = safe(vals[k]); while(v.length > 1 && F.widthOfTextAtSize(v, 7.5) > w - 6) v = v.slice(0, -1);
+        centro(v, x, w, y + rh / 2 - 3, { s:7.5 });
+      }
+      x += w;
+    }
+  }
+  y -= 12; txt('*Legenda Tipo: [E] Entrega inicial  |  [S] Substituicao por desgaste  |  [D] Devolucao / Desligamento  |  [L] Legado (item ja em posse antes do sistema)', M, y, { s:6.2, c:cinza });
+
+  // assinaturas finais
+  if(y < M + 100){ pg = pdf.addPage([W, H]); y = H - M; }
+  y -= 70;
+  const sw = (tw - 40) / 2;
+  const primeira = (ent || []).find(r => r.assinatura_img);
+  const blocos = [
+    { x: M, img: primeira && primeira.assinatura_img, lab: 'Assinatura do Colaborador', sub: '' },
+    { x: M + sw + 40, img: fi && fi.resp_img, lab: 'Responsavel Legal pela Entrega', sub: fi && fi.resp_em ? safe((fi.resp_nome || '') + ' - ' + dataHora(fi.resp_em)) : '' }
+  ];
+  for(const b of blocos){
+    if(b.img){
+      try{
+        const im = await pdf.embedPng(Uint8Array.from(atob(b.img.split(',')[1]), ch => ch.charCodeAt(0)));
+        const sc = Math.min((sw - 20) / im.width, 44 / im.height);
+        pg.drawImage(im, { x: b.x + (sw - im.width * sc) / 2, y: y + 4, width: im.width * sc, height: im.height * sc });
+      }catch(e){}
+    }
+    pg.drawLine({ start:{ x:b.x, y }, end:{ x:b.x + sw, y }, thickness:.7, color: preto });
+    centro(b.lab, b.x, sw, y - 10, { b:true, s:8 });
+    if(b.sub) centro(b.sub, b.x, sw, y - 20, { s:6.5, c:cinza });
+  }
+  y -= 38;
+  if(y < M + 30){ pg = pdf.addPage([W, H]); y = H - M; }
+  pg.drawLine({ start:{ x:M, y: y + 8 }, end:{ x:W - M, y: y + 8 }, thickness:.5, color:linha, dashArray:[3, 2] });
+  quebra('Manifesto de integridade: documento eletronico em conformidade com a NR-01 (item 1.6) e a Lei 14.063/2020. Cada assinatura eletronica e selada por um codigo SHA-256 que reune CPF, item, data da entrega fisica, data/hora real da assinatura, IP e aparelho. Itens assinados antes de ' + EPI_DOC.data + ' nao possuem selo.', tw, 6.3).forEach(l => { txt(l, M, y - 2, { s:6.3, c:cinza }); y -= 8; });
+  return await pdf.save();
+}
+
+async function fichaPdf(id, baixar){
+  const c = byId(id), w = baixar ? null : window.open('', '_blank');
+  try{
+    const bytes = await epiGerarPdfBytes(id), blob = new Blob([bytes], { type:'application/pdf' }), url = URL.createObjectURL(blob);
+    auditar('ver_ficha_epi', id, `Ficha de EPI — ${c ? c.nome : id}`);
+    if(baixar){ const a = document.createElement('a'); a.href = url; a.download = `ficha_epi_${(c ? c.nome : id).replace(/\s+/g, '_')}.pdf`; document.body.appendChild(a); a.click(); a.remove(); }
+    else if(w) w.location = url; else window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }catch(e){ if(w) w.close(); toast('Erro ao gerar a ficha: ' + e.message, 6000); }
+}
+
+/* ---------- CERTIFICADOS (mesmo modelo do SST) ---------- */
+const SSTC=(function(){
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CERT_CSS = `#cert{--bg-paper:#FAF9F4;--border-navy:#141B2D;--gold-accent:#C59B27;--primary-blue:#0B4F8A;--text-dark:#141B2D;--text-muted:#526071;--box-bg:#F4F2E8;font-family:'Inter',sans-serif}
+:where(#cert) *{box-sizing:border-box;margin:0;padding:0}
+#cert .certificate-wrapper {
+      width: 297mm;
+      height: 210mm;
+      background-color: var(--bg-paper);
+      padding: 8mm;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      position: relative;
+      display: flex;
+    }#cert .outer-frame {
+      width: 100%;
+      height: 100%;
+      border: 2px solid var(--border-navy);
+      padding: 3.5mm;
+      position: relative;
+      display: flex;
+    }#cert .inner-frame {
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--gold-accent);
+      position: relative;
+      padding: 12mm 18mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+    }#cert .corner-box {
+      position: absolute;
+      top: -1px;
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid var(--gold-accent);
+      background-color: var(--bg-paper);
+      z-index: 2;
+    }#cert .corner-box.left { left: -1px; }#cert .corner-box.right { right: -1px; }#cert .watermark {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 340px;
+      height: 380px;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+    }#cert .header {
+      text-align: center;
+      z-index: 1;
+      margin-top: 2mm;
+    }#cert .logo-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 4px;
+    }#cert .logo-top-text {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary-blue);
+      letter-spacing: 0.5px;
+    }#cert .logo-subtitle {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }#cert .title {
+      font-family: 'Cinzel', serif;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: 1.5px;
+      text-align: center;
+      z-index: 1;
+      margin-top: 2mm;
+    }#cert .intro-text {
+      font-size: 15.5px;
+      color: #334155;
+      text-align: center;
+      line-height: 1.5;
+      max-width: 720px;
+      z-index: 1;
+    }#cert .highlight-box {
+      width: 82%;
+      background-color: rgba(244, 242, 232, 0.85);
+      border: 1.2px dashed var(--gold-accent);
+      border-radius: 6px;
+      padding: 20px 28px;
+      text-align: center;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }#cert .participant-name {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--primary-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding-bottom: 6px;
+      border-bottom: 3.5px solid var(--border-navy);
+      width: 78%;
+      margin-bottom: 8px;
+    }#cert .participant-doc {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }#cert .course-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-dark);
+      text-transform: uppercase;
+      line-height: 1.4;
+      max-width: 720px;
+    }#cert .legal-text {
+      font-size: 12.5px;
+      font-style: italic;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+      max-width: 780px;
+      z-index: 1;
+    }#cert .legal-text strong {
+      font-weight: 700;
+      color: #475569;
+    }#cert .footer {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 1.15fr 1.05fr;
+      align-items: end;
+      gap: 20px;
+      z-index: 1;
+      margin-top: 4mm;
+    }#cert .details-block {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      text-align: left;
+    }#cert .details-block strong {
+      color: var(--text-dark);
+      font-weight: 700;
+    }#cert .footer-logo {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-bottom: 2px;
+    }#cert .signature-block {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }#cert .signature-svg {
+      width: 185px;
+      height: 36px;
+      margin-bottom: 2px;
+      display: block;
+    }#cert .sig-stamp {
+      width: 100%;
+      height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      text-align: center;
+      font-size: 8.4px;
+      line-height: 1.3;
+      color: #334155;
+      margin-bottom: 2px;
+    }#cert .sig-stamp b {
+      font-size: 9.4px;
+      color: #0F172A;
+      text-transform: uppercase;
+    }#cert .signature-line {
+      width: 100%;
+      border-top: 1.2px solid #7A8B9E;
+      margin-bottom: 6px;
+    }#cert .signature-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0F172A;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      margin-bottom: 2px;
+    }#cert .signature-role {
+      font-size: 10.2px;
+      color: #1E293B;
+      font-weight: 400;
+      line-height: 1.25;
+    }
+
+    
+#cert .cxvp{width:100%;overflow:hidden;position:relative}
+#cert .cxvp .certificate-wrapper{transform:scale(var(--s,1));transform-origin:top left}
+#cert .cx-sel{position:absolute;left:0;right:0;bottom:2.2mm;text-align:center;font:6.5px/1.3 ui-monospace,Consolas,monospace;color:#7a8794;z-index:2;padding:0 14mm;word-break:break-all}
+@media print{
+  #cert .cxvp{height:auto !important;overflow:visible}
+  #cert .cxvp .certificate-wrapper{transform:none !important;box-shadow:none;margin:0}
+  @page{size:A4 landscape;margin:0}
+}
+`;
+function certHTML(d){ return `<div class="cxvp" id="cxvp"><div class="certificate-wrapper">
+    <div class="outer-frame">
+      <div class="inner-frame">
+        
+        <!-- Ornamentos dos cantos superiores -->
+        <div class="corner-box left"></div>
+        <div class="corner-box right"></div>
+
+        <!-- Marca d'água central (Escudo Bicolor Suave) -->
+        <svg class="watermark" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M100 10L25 42V105C25 158 57 205 100 220C143 205 175 158 175 105V42L100 10Z" fill="#EFECE0"/>
+          <path d="M100 26L160 51V105C160 148 134 187 100 200V26Z" fill="#FAF9F4"/>
+        </svg>
+
+        <!-- Cabeçalho -->
+        <div class="header">
+          <div class="logo-top">
+            <!-- Ícone Maleta Médica / SST -->
+            <svg width="26" height="24" viewBox="0 0 28 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9 5V3C9 1.89543 9.89543 1 11 1H17C18.1046 1 19 1.89543 19 3V5" stroke="#0B4F8A" stroke-width="2.2"/>
+              <rect x="2" y="5" width="24" height="19" rx="3" fill="#0B4F8A"/>
+              <path d="M14 10V19M9.5 14.5H18.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <span class="logo-top-text">GRUPO GLOBAL</span>
+          </div>
+          <div class="logo-subtitle">SST - SAÚDE E SEGURANÇA NO TRABALHO</div>
+        </div>
+
+        <!-- Título -->
+        <div class="title">CERTIFICADO DE CAPACITAÇÃO</div>
+
+        <!-- Texto Introdutório -->
+        <div class="intro-text">
+          Certificamos para os devidos fins que o(a) colaborador(a) qualificado(a) abaixo participou e<br>
+          concluiu com aproveitamento satisfatório o treinamento mensal obrigatório em SST:
+        </div>
+
+        <!-- Caixa Pontilhada de Destaque -->
+        <div class="highlight-box">
+          <div class="participant-name">${esc(d.nome)}</div>
+          <div class="participant-doc">Documento (RG/CPF): ${esc(d.cpf)}</div>
+          <div class="course-title">
+            ${esc(d.tema)}
+          </div>
+        </div>
+
+        <!-- Embasamento Legal -->
+        <div class="legal-text">
+          Realizado em estrito cumprimento à <strong>Resolução nº 98, de 20 de Abril de 2012 do Conselho Superior da Justiça Trabalho (CSJT)</strong>,<br>
+          atendendo à obrigatoriedade de capacitação mensal em prevenção de acidentes e segurança laboral dentro da jornada de trabalho.
+        </div>
+
+        <!-- Rodapé -->
+        <div class="footer">
+          
+          <!-- Informações do Evento -->
+          <div class="details-block">
+            <div><strong>Carga Horária:</strong> ${esc(d.carga)}</div>
+            <div><strong>Período:</strong> ${esc(d.periodo)}</div>
+            <div><strong>Local:</strong> ${esc(d.local)}</div>
+          </div>
+
+          <!-- Logo Grupo Global Inferior -->
+          <div class="footer-logo">
+            <svg width="160" height="60" viewBox="0 0 260 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Arco fino externo concêntrico ao G -->
+              <path d="M 73 29 A 35.5 35.5 0 1 0 73 75" stroke="#081D58" stroke-width="2.6" stroke-linecap="butt"/>
+              
+              <!-- Letra "G" estilizada -->
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M 69.2 33.4 C 63.7 27.6 55.5 24 46 24 C 29.4 24 16 36.5 16 52 C 16 67.5 29.4 80 46 80 C 57.5 80 67.2 74.1 72.1 65.2 L 72.1 48.5 L 45.5 48.5 L 45.5 56.8 L 62.6 56.8 C 60.4 64.9 53.9 70.6 46 70.6 C 35.2 70.6 26.5 62.3 26.5 52 C 26.5 41.7 35.2 33.4 46 33.4 C 52.3 33.4 57.9 36.1 61.5 40.3 L 69.2 33.4 Z" fill="#081D58"/>
+
+              <!-- Haste vertical do "l" -->
+              <rect x="78.5" y="24.5" width="9.8" height="53" fill="#081D58"/>
+
+              <!-- Letra "o" -->
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M 114.5 39.5 C 102.5 39.5 93.5 47.8 93.5 59 C 93.5 70.2 102.5 78.5 114.5 78.5 C 126.5 78.5 135.5 70.2 135.5 59 C 135.5 47.8 126.5 39.5 114.5 39.5 Z M 114.5 47.8 C 121.2 47.8 125.8 52.5 125.8 59 C 125.8 65.5 121.2 70.2 114.5 70.2 C 107.8 70.2 103.2 65.5 103.2 59 C 103.2 52.5 107.8 47.8 114.5 47.8 Z" fill="#081D58"/>
+
+              <!-- Letra "b" -->
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M 141.5 24.5 L 151.3 24.5 L 151.3 44.8 C 154.2 41.4 158.8 39.5 164.2 39.5 C 175.2 39.5 183.5 47.8 183.5 59 C 183.5 70.2 175.2 78.5 164.2 78.5 C 158.6 78.5 154 76.5 151.3 73.1 L 151.3 77.5 L 141.5 77.5 L 141.5 24.5 Z M 162.5 47.8 C 155.8 47.8 151.3 52.5 151.3 59 C 151.3 65.5 155.8 70.2 162.5 70.2 C 169.2 70.2 173.8 65.5 173.8 59 C 173.8 52.5 169.2 47.8 162.5 47.8 Z" fill="#081D58"/>
+
+              <!-- Letra "a" -->
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M 227 39.5 L 227 77.5 L 217.2 77.5 L 217.2 73.1 C 214.5 76.5 209.9 78.5 204.3 78.5 C 193.3 78.5 185 70.2 185 59 C 185 47.8 193.3 39.5 204.3 39.5 C 209.7 39.5 214.3 41.4 217.2 44.8 L 217.2 39.5 L 227 39.5 Z M 206 47.8 C 199.3 47.8 194.7 52.5 194.7 59 C 194.7 65.5 199.3 70.2 206 70.2 C 212.7 70.2 217.2 65.5 217.2 59 C 217.2 52.5 212.7 47.8 206 47.8 Z" fill="#081D58"/>
+
+              <!-- Haste vertical final do "l" -->
+              <rect x="234.5" y="24.5" width="9.8" height="53" fill="#081D58"/>
+
+              <!-- Palavra "Grupo" em cinza grafite posicionada exatamente acima de "bal" -->
+              <text x="176" y="26" fill="#3B3E45" font-family="'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="18.5" font-weight="700" letter-spacing="-0.4">Grupo</text>
+            </svg>
+          </div>
+
+          <!-- Assinatura Instrutor / TST (Traço caligráfico vetorizado idêntico à imagem) -->
+          <div class="signature-block">
+            <svg class="signature-svg" viewBox="0 0 360 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g stroke="#2F343D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <!-- "A" inicial de Angelica -->
+                <path d="M 18 54 C 24 53, 31 44, 38 29 C 43 18, 48 11, 50 10 C 49 20, 46 37, 45 53"/>
+                <path d="M 27 39 C 34 38, 43 36, 51 35"/>
+                
+                <!-- "ngelica" -->
+                <path d="M 48 48 C 51 40, 54 36, 56 36 C 58 36, 57 45, 56 48 C 59 41, 63 36, 65 36 C 67 36, 65 46, 67 48 C 69 49, 71 47, 73 44"/>
+                <path d="M 82 38 C 79 35, 74 37, 73 43 C 72 47, 75 49, 78 47 C 81 45, 83 40, 84 37 C 82 47, 79 62, 74 66 C 70 69, 67 66, 69 61 C 71 56, 78 51, 86 46"/>
+                <path d="M 86 45 C 91 44, 95 40, 94 37 C 93 35, 89 37, 88 42 C 87 47, 90 49, 95 47"/>
+                <path d="M 95 47 C 101 41, 108 23, 110 14 C 111 11, 109 11, 107 16 C 104 26, 101 42, 102 47 C 103 49, 106 48, 109 44"/>
+                <path d="M 109 44 C 111 40, 112 37, 113 37 C 112 42, 111 47, 113 48 C 115 49, 117 47, 119 44"/>
+                <circle cx="115.5" cy="29.5" r="1.4" fill="#2F343D" stroke="none"/>
+                <path d="M 127 38 C 124 36, 120 38, 119 43 C 118 47, 121 49, 126 47"/>
+                <path d="M 136 38 C 133 36, 128 38, 127 43 C 126 47, 129 49, 132 47 C 135 45, 137 40, 138 37 C 137 42, 136 47, 138 48 C 140 49, 143 46, 145 43"/>
+
+                <!-- "de" menor no meio -->
+                <path d="M 157 40 C 154 38, 151 40, 150 44 C 149 47, 151 49, 154 47 C 157 45, 161 32, 163 26 C 161 34, 158 44, 159 47 C 160 49, 163 47, 166 44"/>
+                <path d="M 165 45 C 169 44, 172 41, 171 39 C 170 37, 167 39, 166 43 C 165 47, 168 49, 172 46"/>
+
+                <!-- "Moraes" -->
+                <path d="M 183 31 C 184 22, 188 14, 191 12 C 190 23, 186 43, 185 52 C 189 41, 196 22, 202 12 C 200 24, 198 40, 199 47 C 200 49, 203 47, 205 44"/>
+                <path d="M 212 37 C 208 37, 205 41, 205 45 C 205 48, 208 49, 211 48 C 214 46, 216 41, 214 38 C 213 36, 211 37, 211 39 C 212 41, 215 41, 218 40"/>
+                <path d="M 218 40 C 220 38, 221 36, 222 36 C 223 37, 225 38, 226 37 C 225 42, 224 47, 226 48 C 228 49, 230 47, 232 44"/>
+                <path d="M 240 38 C 237 36, 233 38, 232 43 C 231 47, 234 49, 237 47 C 239 45, 241 40, 242 37 C 241 42, 240 47, 242 48 C 244 49, 246 47, 248 44"/>
+                <path d="M 248 45 C 253 44, 256 40, 255 37 C 254 35, 250 37, 249 42 C 248 47, 251 49, 256 46"/>
+                <path d="M 256 46 C 259 43, 262 39, 263 36 C 265 39, 267 43, 266 46 C 265 49, 261 49, 260 47"/>
+
+                <!-- "Alves" -->
+                <path d="M 277 53 C 283 52, 290 43, 297 28 C 302 17, 307 11, 309 10 C 308 20, 305 37, 304 52"/>
+                <path d="M 286 38 C 293 37, 302 35, 310 34"/>
+                <path d="M 307 47 C 313 41, 320 23, 322 14 C 323 11, 321 11, 319 16 C 316 26, 313 42, 314 47 C 315 49, 318 47, 320 44"/>
+                <path d="M 320 44 C 322 40, 324 37, 325 37 C 325 41, 324 47, 326 48 C 328 48, 331 43, 333 38 C 334 39, 335 40, 337 40"/>
+                <path d="M 336 44 C 340 43, 343 40, 342 37 C 341 35, 337 37, 336 42 C 335 47, 338 49, 343 46"/>
+                <path d="M 343 46 C 346 43, 349 39, 350 36 C 352 39, 354 43, 353 46 C 352 49, 348 49, 347 47"/>
+              </g>
+            </svg>
+            <div class="signature-line"></div>
+            <div class="signature-name">ANGÉLICA DE MORAES ALVES</div>
+            <div class="signature-role">
+              Téc. Segurança do Trabalho<br>
+              REGISTRO:0111299
+            </div>
+          </div>
+
+          <!-- Assinatura Participante -->
+          <div class="signature-block">
+            <div class="sig-stamp">${d.assinadoEm ? `Assinado eletronicamente por<br><b>${esc(d.nome)}</b><br>CPF ${esc(d.cpfMasc)} - ${esc(d.assinadoEm)}<br>Cod. ${esc(d.selo)}` : ''}</div>
+            <div class="signature-line"></div>
+            <div class="signature-name">PARTICIPANTE</div>
+            <div class="signature-role" style="visibility:hidden">.<br>.</div>
+          </div>
+
+        </div>
+
+      <div class="cx-sel">Código ${esc(d.codigo)} · Selo SHA-256: ${esc(d.hash)}</div>
+      </div>
+    </div>
+  </div></div>`; }
+return { CERT_CSS, certHTML };
+})();
+function certDados(r){
+  const cm = Math.round(Number(r.carga_horaria_min ?? r.duracao_minutos) || 0); let carga = '—';
+  if(cm){ if(cm < 60) carga = cm + ' min'; else { const h = Math.floor(cm / 60), m = cm % 60; carga = m ? `${h}h${String(m).padStart(2, '0')}` : (h === 1 ? '1 Hora' : h + ' Horas'); } }
+  const dg = String(r.cpf || '').replace(/\D/g, '');
+  const dh = v => { if(!v) return ''; const d = new Date(v); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' }).replace(',', ' às'); };
+  return { nome: r.nome || '—', cpf: dg.length === 11 ? dg.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : (dg || '—'), tema: r.titulo || '—', carga,
+    periodo: r.data_conclusao ? new Date(String(r.data_conclusao).slice(0, 10) + 'T12:00:00').toLocaleDateString('pt-BR', { day:'numeric', month:'long', year:'numeric' }) : '—',
+    local: r.local || '—', assinadoEm: dh(r.termo_aceito_em), cpfMasc: dg.length === 11 ? '***.' + dg.slice(3, 6) + '.' + dg.slice(6, 9) + '-**' : '***.***.***-**',
+    selo: String(r.selo_hash || '').slice(0, 10).toLowerCase(), codigo: r.codigo || '—', hash: r.selo_hash || '—' };
+}
+function certVer(id){
+  const r = CERTS.find(x => String(x.id) === String(id)); if(!r) return;
+  if(!$('certCss')){ const st = document.createElement('style'); st.id = 'certCss'; st.textContent = SSTC.CERT_CSS + '\n@media print{#cert{display:none}}'; document.head.appendChild(st); }
+  $('certTitulo').textContent = 'Certificado — ' + (r.nome || '');
+  $('certBox').innerHTML = SSTC.certHTML(certDados(r));
+  $('certBaixar1').onclick = () => certBaixar([String(id)]);
+  abre('mCert');
+  const vp = $('certBox').querySelector('.cxvp'); if(vp){ const sc = Math.min(1, ($('certBox').clientWidth || 900) / 1122.5); vp.style.setProperty('--s', sc); vp.style.height = (793.7 * sc) + 'px'; }
+  auditar('ver_documento', r.colaborador_id, `Certificado ${r.codigo} — ${r.nome}`);
+}
+function certBaixar(ids){
+  const lista = ids.map(id => CERTS.find(x => String(x.id) === String(id))).filter(Boolean);
+  if(!lista.length){ toast('Nenhum certificado para baixar.'); return; }
+  const w = window.open('', '_blank'); if(!w){ toast('O navegador bloqueou a janela. Libere pop-ups para este site.', 6000); return; }
+  const corpo = lista.map(r => `<div class="pg">${SSTC.certHTML(certDados(r))}</div>`).join('');
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Certificados (${lista.length})</title><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>${SSTC.CERT_CSS}
+body{margin:0;background:#e5e7eb}.pg{page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}#cert .cxvp{height:auto}#cert .certificate-wrapper{margin:0 auto 12px}
+.tb{position:sticky;top:0;background:#0f2942;color:#fff;padding:10px 16px;font:600 13px Inter,Arial,sans-serif;display:flex;justify-content:space-between;align-items:center}.tb button{border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+@media print{.tb{display:none}body{background:#fff}#cert .certificate-wrapper{margin:0}}</style></head><body><div class="tb"><span>${lista.length} certificado(s). Na tela de impressão, escolha “Salvar como PDF”.</span><button onclick="window.print()">⬇ Baixar PDF / Imprimir</button></div><div id="cert">${corpo}</div></body></html>`);
+  w.document.close();
+  auditar('exportar', null, `Certificados de treinamento: ${lista.map(r => r.codigo).join(', ')}`);
+}
+
+/* ---------- DOSSIÊ ---------- */
+const TIPO_ASO = { admissional:'ASO Admissional', periodico:'ASO Periódico', mudanca:'ASO Mudança de função', retorno:'ASO Retorno ao trabalho', demissional:'ASO Demissional' };
+const linha = (t, sub, btns) => `<tr><td><b>${t}</b><small>${sub}</small></td><td style="text-align:right;white-space:nowrap">${btns}</td></tr>`;
+const btnArq = (link, nome) => `<button class="btn sm" onclick='abrirArquivo(${JSON.stringify(link)},false,${JSON.stringify(nome)})'>Ver</button> <button class="btn sm pri" onclick='abrirArquivo(${JSON.stringify(link)},true,${JSON.stringify(nome)})'>Baixar</button>`;
+function dossie(id){
+  const c = byId(id); if(!c) return;
+  const inativo = !ehAtivo(c), s = situacao(c);
+  $('docNome').textContent = c.nome + (inativo ? ' · Desligado' : ' · Prontuário ativo');
+  $('docSub').textContent = `${c.funcao || '—'} · ${c.local || '—'} · Admissão ${dBR(c.admissao_data)}${inativo ? ' · Desligado em ' + dBR(c.data_desligamento) + ' (' + (c.motivo_desligamento || '') + ')' : ''}`;
+  const asos = ASOS.filter(a => String(a.colaborador_id) === String(id));
+  let aso = asos.map(a => linha(TIPO_ASO[a.tipo] || 'ASO', `Exame em ${dBR(a.data_exame)}${a.validade ? ' · válido até ' + dBR(a.validade) : ''}${a.recibo_esocial ? ' · recibo ' + esc(a.recibo_esocial) : ''}`,
+    a.arquivo_link ? btnArq(a.arquivo_link, `${TIPO_ASO[a.tipo]} — ${c.nome}`) : '<span class="ch na">sem arquivo</span>')).join('');
+  if(!asos.length && c.aso_link) aso += linha('ASO (cadastro anterior)', `Vencimento ${dBR(c.aso_data)}`, btnArq(c.aso_link, `ASO — ${c.nome}`));
+  if(!aso) aso = '<tr><td style="color:var(--muted)">Nenhum ASO anexado.</td></tr>';
+  const r = EPIRES[String(id)];
+  const epi = r && r.n ? linha('Ficha de Controle de EPI (NR-06)', `${r.n} item(ns) · ${r.ass} assinado(s)`, `<button class="btn sm" onclick="fichaPdf('${id}',false)">Ver</button> <button class="btn sm pri" onclick="fichaPdf('${id}',true)">Baixar PDF</button>`) : '<tr><td style="color:var(--muted)">Sem ficha de EPI criada.</td></tr>';
+  const docs = ['os', 'nr06'].map(k => c[k + '_link'] ? linha(k === 'os' ? 'Ordem de Serviço (NR-01)' : 'Certificado NR-06 (cadastro)', s.st[k].k === 'ok' ? 'Assinado / em dia' : s.st[k].t, btnArq(c[k + '_link'], `${k.toUpperCase()} — ${c.nome}`)) : '').join('');
+  const certs = CERTS.filter(x => String(x.colaborador_id) === String(id));
+  const cr = certs.map(x => linha(esc(x.titulo), `Concluído em ${dBR(x.data_conclusao)} · Cód. ${esc(x.codigo)} ${x.termo_aceito_em ? '<span class="ch ok">Assinado</span>' : '<span class="ch pe">Aguardando assinatura</span>'}`,
+    `<button class="btn sm" onclick="certVer('${x.id}')">Ver</button> <button class="btn sm pri" onclick="certBaixar(['${x.id}'])">Baixar PDF</button>`)).join('') || '<tr><td style="color:var(--muted)">Nenhum treinamento concluído com certificado.</td></tr>';
+  $('docBody').innerHTML =
+    `<div class="p" style="margin-bottom:10px"><h3>Saúde Ocupacional (ASO) <button class="btn sm pri" onclick="abrirAso('${id}')">＋ Anexar ASO</button></h3><table><tbody>${aso}</tbody></table></div>
+     <div class="p" style="margin-bottom:10px"><h3>Equipamentos & Ordem de Serviço <span>somente leitura</span></h3><table><tbody>${epi}${docs}</tbody></table></div>
+     <div class="p"><h3>Treinamentos & Certificados</h3><table><tbody>${cr}</tbody></table></div>`;
+  abre('mDoc');
+}
+
+/* ---------- cadastro / validade do ASO ---------- */
+function calcVal(pref){
+  const base = $(pref + 'Aso').value || $(pref + 'Adm').value, m = +$(pref + 'Prazo').value, o = $(pref + 'Val'), i = $(pref + 'ValInfo');
+  if(!base){ o.value = ''; return; }
+  const d = new Date(base + 'T12:00:00'), dia = d.getDate(); d.setMonth(d.getMonth() + m); if(d.getDate() !== dia) d.setDate(0); d.setDate(d.getDate() - 1);
+  o.value = d.toISOString().slice(0, 10);
+  if(i) i.innerHTML = `Vencimento calculado: <b>${dBR(o.value)}</b> (${m} meses a partir da ${$(pref + 'Aso').value ? 'data do exame' : 'data de admissão'}). Pode ajustar na mão.`;
+}
+['nAdm', 'nAso', 'nPrazo'].forEach(id => $(id).addEventListener('input', () => calcVal('n')));
+$('nCpf').addEventListener('input', e => { const d = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); });
+function abrirNovo(){
+  ['nNome', 'nCpf', 'nAdm', 'nFuncao', 'nLocal', 'nSetor', 'nZap', 'nAso', 'nVal', 'nRecibo'].forEach(i => $(i).value = ''); $('nAsoArq').value = ''; $('nPrazo').value = '12'; $('nErro').classList.add('hid');
+  $('nValInfo').textContent = 'Informe a data do exame ou da admissão para calcular. Pode ajustar na mão.'; abre('mNovo');
+}
+function erro(id, m){ const e = $(id); e.textContent = m; e.classList.remove('hid'); }
+$('nSalvar').onclick = async () => {
+  const nome = $('nNome').value.trim(), cpf = $('nCpf').value.replace(/\D/g, ''), adm = $('nAdm').value, funcao = $('nFuncao').value.trim(), local = $('nLocal').value.trim();
+  if(!nome) return erro('nErro', 'Informe o nome completo.'); if(cpf.length !== 11) return erro('nErro', 'CPF inválido: informe os 11 dígitos.');
+  if(!adm) return erro('nErro', 'Informe a data de admissão.'); if(!funcao) return erro('nErro', 'Informe a função.'); if(!local) return erro('nErro', 'Informe o contrato / local de trabalho.');
+  const dup = COLABS.find(c => (c.cpf || '').replace(/\D/g, '') === cpf);
+  if(dup) return erro('nErro', `Já existe cadastro com este CPF (${dup.nome}, ${ehAtivo(dup) ? 'ativo' : 'inativo — use Readmitir'}).`);
+  const zap = $('nZap').value.replace(/\D/g, ''); if(zap && ![10, 11].includes(zap.length)) return erro('nErro', 'WhatsApp: informe DDD + número (10 ou 11 dígitos), ou deixe em branco.');
+  $('nSalvar').disabled = true; $('nSalvar').textContent = 'Salvando…'; $('nErro').classList.add('hid');
+  try{
+    let link = null; if($('nAsoArq').files[0]) link = await subirAso($('nAsoArq').files[0]);
+    const { data, error } = await sb.rpc('rh_cadastrar', { p: { nome, cpf, admissao_data: adm, funcao, local, setor: $('nSetor').value.trim(), whatsapp: zap,
+      aso_link: link, aso_data_exame: $('nAso').value || null, aso_validade: $('nVal').value || null, aso_recibo: $('nRecibo').value.trim() } });
+    if(error) throw error;
+    auditar('criou', data, `Cadastro pelo RH — ${nome}`); fecha('mNovo'); toast('Colaborador cadastrado e sincronizado com o SST.'); await carregar();
+  }catch(e){ erro('nErro', e.message || String(e)); }
+  finally{ $('nSalvar').disabled = false; $('nSalvar').textContent = 'Salvar e Sincronizar'; }
+};
+
+/* editar */
+let editId = null;
+function abrirEditar(id){ const c = byId(id); if(!c) return; editId = id; $('eSub').textContent = `${c.nome} · CPF ${c.cpf || '—'}`;
+  $('eNome').value = c.nome || ''; $('eFuncao').value = c.funcao || ''; $('eLocal').value = c.local || ''; $('eSetor').value = c.setor || ''; $('eAdm').value = (c.admissao_data || '').slice(0, 10); $('eErro').classList.add('hid'); abre('mEdit'); }
+$('eSalvar').onclick = async () => {
+  if(!$('eNome').value.trim()) return erro('eErro', 'Informe o nome.');
+  const { error } = await sb.rpc('rh_editar', { p_id: editId, p: { nome: $('eNome').value, funcao: $('eFuncao').value, local: $('eLocal').value, setor: $('eSetor').value, admissao_data: $('eAdm').value } });
+  if(error) return erro('eErro', error.message);
+  auditar('alterou', editId, `Cadastro editado pelo RH — ${$('eNome').value}`); fecha('mEdit'); toast('Cadastro atualizado.'); await carregar();
+};
+
+/* inativar */
+let inaId = null;
+function abrirInativar(id){ const c = byId(id); if(!c) return; inaId = id; $('inaNome').textContent = `${c.nome} · ${c.funcao || ''} · ${c.local || ''}`;
+  $('iData').value = hojeISO(); $('iObs').value = ''; $('iAso').value = ''; $('iAsoArq').value = ''; $('iErro').classList.add('hid'); abre('mIna'); }
+$('iSalvar').onclick = async () => {
+  if(!$('iData').value) return erro('iErro', 'Informe a data do desligamento.');
+  $('iSalvar').disabled = true;
+  try{
+    let link = null; if($('iAsoArq').files[0]) link = await subirAso($('iAsoArq').files[0]);
+    const { error } = await sb.rpc('rh_inativar', { p_id: inaId, p_data: $('iData').value, p_motivo: $('iMotivo').value, p_obs: $('iObs').value, p_aso_link: link, p_aso_data: $('iAso').value || null });
+    if(error) throw error;
+    auditar('alterou', inaId, `Desligamento registrado pelo RH — ${byId(inaId).nome} (${$('iMotivo').value})`); fecha('mIna'); toast('Colaborador movido para Inativos.'); await carregar();
+  }catch(e){ erro('iErro', e.message || String(e)); }
+  finally{ $('iSalvar').disabled = false; }
+};
+
+/* anexar ASO */
+let asoId = null;
+function abrirAso(id){ const c = byId(id); if(!c) return; asoId = id; $('aSub').textContent = `${c.nome} · ${c.funcao || ''}`; $('aTipo').value = ehAtivo(c) ? 'periodico' : 'demissional';
+  $('aData').value = ''; $('aArq').value = ''; $('aVal').value = ''; $('aRecibo').value = ''; $('aErro').classList.add('hid'); aTipoMudou(); abre('mAso'); }
+function aTipoMudou(){ $('aBlocoVal').style.display = $('aTipo').value === 'demissional' ? 'none' : 'grid'; }
+function aCalc(){ const base = $('aData').value, m = +$('aPrazo').value; if(!base){ $('aVal').value = ''; return; } const d = new Date(base + 'T12:00:00'), dia = d.getDate(); d.setMonth(d.getMonth() + m); if(d.getDate() !== dia) d.setDate(0); d.setDate(d.getDate() - 1); $('aVal').value = d.toISOString().slice(0, 10); }
+$('aTipo').onchange = aTipoMudou; $('aData').oninput = aCalc; $('aPrazo').onchange = aCalc;
+$('aSalvar').onclick = async () => {
+  const f = $('aArq').files[0]; if(!f) return erro('aErro', 'Anexe o arquivo do ASO.'); if(!$('aData').value) return erro('aErro', 'Informe a data do exame.');
+  const dem = $('aTipo').value === 'demissional'; if(!dem && !$('aVal').value) return erro('aErro', 'Informe o vencimento do ASO.');
+  $('aSalvar').disabled = true;
+  try{
+    const link = await subirAso(f);
+    const { error } = await sb.rpc('rh_anexar_aso', { p_id: asoId, p_tipo: $('aTipo').value, p_data_exame: $('aData').value, p_validade: dem ? null : $('aVal').value, p_link: link, p_recibo: $('aRecibo').value.trim() });
+    if(error) throw error;
+    auditar('alterou', asoId, `ASO ${$('aTipo').value} anexado pelo RH — ${byId(asoId).nome}`); fecha('mAso'); toast('ASO salvo.'); await carregar(); if($('mDoc').classList.contains('on')) dossie(asoId);
+  }catch(e){ erro('aErro', e.message || String(e)); }
+  finally{ $('aSalvar').disabled = false; }
+};
+
+/* ---------- FICHAS E CERTIFICADOS ---------- */
+let docsSel = new Set(), limiteDocs = 200, docsLista = [];
+function montaDocs(){
+  const L = [];
+  COLABS.forEach(c => { const r = EPIRES[String(c.id)]; if(r && r.n) L.push({ key:'epi:' + c.id, tipo:'epi', c, nome:'Ficha de EPI', det:`${r.n} item(ns)`, data:c.epi_data || '', ok: r.ass === r.n, st: r.ass === r.n ? 'Assinada' : `${r.ass}/${r.n} assinados` }); });
+  CERTS.forEach(x => { const c = byId(x.colaborador_id); if(c) L.push({ key:'cert:' + x.id, tipo:'cert', c, nome:'Certificado', det:x.titulo, data:x.data_conclusao || '', ok: !!x.termo_aceito_em, st: x.termo_aceito_em ? 'Assinado' : 'Aguardando assinatura', cert:x }); });
+  ASOS.forEach(a => { const c = byId(a.colaborador_id); if(c) L.push({ key:'aso:' + a.id, tipo:'aso', c, nome:TIPO_ASO[a.tipo] || 'ASO', det:a.validade ? 'válido até ' + dBR(a.validade) : '', data:a.data_exame || '', ok: !!a.arquivo_link, st: a.arquivo_link ? 'Anexado' : 'Sem arquivo', aso:a }); });
+  return L.sort((a, b) => String(b.data).localeCompare(String(a.data)));
+}
+function renderDocs(){
+  const q = $('dBusca').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  docsLista = montaDocs().filter(x => {
+    if($('dTipo').value && x.tipo !== $('dTipo').value) return false;
+    if($('dCurso').value && x.det !== $('dCurso').value) return false;
+    if($('dLocal').value && (x.c.local || '').trim() !== $('dLocal').value) return false;
+    if($('dAss').value === 'ok' && !x.ok) return false; if($('dAss').value === 'pend' && x.ok) return false;
+    if(q && !((x.c.nome || '').toLowerCase().includes(q) || (qd && (x.c.cpf || '').replace(/\D/g, '').includes(qd)))) return false;
+    return true; });
+  const m = docsLista.slice(0, limiteDocs);
+  $('tbd').innerHTML = m.map(x => `<tr><td><input type="checkbox" ${docsSel.has(x.key) ? 'checked' : ''} onchange="docTg('${x.key}')"></td><td><b>${esc(x.c.nome)}</b><small>${esc(x.c.local || '')}${ehAtivo(x.c) ? '' : ' · desligado'}</small></td>
+    <td><span class="ch ${x.tipo === 'aso' ? 'esoc' : x.tipo === 'epi' ? 'pe' : 'ok'}">${esc(x.nome)}</span></td><td>${esc(x.det)}</td><td>${dBR(x.data)}</td><td><span class="ch ${x.ok ? 'ok' : 'pe'}">${esc(x.st)}</span></td>
+    <td style="white-space:nowrap">${x.tipo === 'epi' ? `<button class="btn sm" onclick="fichaPdf('${x.c.id}',false)">Ver</button> <button class="btn sm pri" onclick="fichaPdf('${x.c.id}',true)">Baixar</button>`
+      : x.tipo === 'cert' ? `<button class="btn sm" onclick="certVer('${x.cert.id}')">Ver</button> <button class="btn sm pri" onclick="certBaixar(['${x.cert.id}'])">Baixar</button>`
+      : x.aso.arquivo_link ? btnArq(x.aso.arquivo_link, `${x.nome} — ${x.c.nome}`) : '<span style="color:var(--muted)">—</span>'}</td></tr>`).join('') || '<tr><td colspan="7" style="color:var(--muted)">Nenhum documento encontrado.</td></tr>';
+  $('maisDocs').innerHTML = docsLista.length > limiteDocs ? `<button class="btn sm" onclick="limiteDocs+=200;renderDocs()">Mostrar mais (${docsLista.length - limiteDocs})</button>` : '';
+  $('dInfo').textContent = `${docsLista.length} documento(s) · ${docsSel.size} selecionado(s). Certificados selecionados saem em um PDF único; fichas de EPI e ASOs são baixados um a um.`;
+  $('btnLote').disabled = !docsSel.size;
+}
+function docTg(k){ docsSel.has(k) ? docsSel.delete(k) : docsSel.add(k); renderDocs(); }
+$('dTodos').onchange = e => { docsLista.slice(0, limiteDocs).forEach(x => e.target.checked ? docsSel.add(x.key) : docsSel.delete(x.key)); renderDocs(); };
+['dBusca', 'dTipo', 'dCurso', 'dLocal', 'dAss'].forEach(id => $(id).addEventListener(id === 'dBusca' ? 'input' : 'change', () => { limiteDocs = 200; renderDocs(); }));
+$('btnLote').onclick = async () => {
+  const sel = docsLista.filter(x => docsSel.has(x.key)), certs = sel.filter(x => x.tipo === 'cert').map(x => x.cert.id);
+  if(certs.length) certBaixar(certs);
+  const outros = sel.filter(x => x.tipo !== 'cert');
+  if(outros.length > 8 && !confirm(`${outros.length} arquivos serão baixados um a um. Continuar?`)) return;
+  for(const x of outros){ if(x.tipo === 'epi') await fichaPdf(x.c.id, true); else if(x.aso.arquivo_link) await abrirArquivo(x.aso.arquivo_link, true, `${x.nome} — ${x.c.nome}`); await new Promise(r => setTimeout(r, 700)); }
+};
+
+/* ---------- exportações (CSV) ---------- */
+function baixarCsv(nome, linhas){
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const blob = new Blob(['﻿' + linhas.map(l => l.map(q).join(';')).join('\r\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  auditar('exportar', null, 'Exportou ' + nome);
+}
+$('btnExpResumo').onclick = () => baixarCsv('resumo_rh.csv', [['Colaborador', 'CPF', 'Função', 'Contrato', 'Admissão', 'ASO', 'OS', 'EPI', 'NR-06', 'Situação']].concat(
+  COLABS.filter(ehAtivo).map(c => { const s = situacao(c); return [c.nome, c.cpf, c.funcao, c.local, dBR(c.admissao_data), ...DOCS.map(d => s.st[d.key].t), s.apto ? 'Apto' : 'Com pendência']; })));
+$('btnExpPend').onclick = () => baixarCsv('pendencias_rh.csv', [['Colaborador', 'Contrato', 'Função', 'Documento', 'Situação', 'Alçada']].concat(
+  listaPend().map(x => [x.c.nome, x.c.local, x.c.funcao, x.d.label, x.st.k === 'bad' ? 'Vencido' : x.st.k === 'warn' ? 'A vencer' : 'Pendente', x.alcada])));
+
+/* ---------- render geral e login ---------- */
+function renderTudo(){ renderPainel(); renderColab(); renderPend(); renderMov(); renderDocs(); }
+async function iniciar(){
+  const { data: { session } } = await sb.auth.getSession();
+  if(!session){ $('login').classList.remove('hid'); $('app').classList.add('hid'); return; }
+  const { data: ok, error } = await sb.rpc('rh_ok');
+  if(error){ await sb.auth.signOut(); $('login').classList.remove('hid'); return erroLogin('O ambiente RH ainda não foi ativado no banco (rode o SQL supabase_rh_fase1.sql). Detalhe: ' + error.message); }
+  if(!ok){ await sb.auth.signOut(); $('login').classList.remove('hid'); return erroLogin('Este usuário não tem acesso ao ambiente RH.'); }
+  $('login').classList.add('hid'); $('app').classList.remove('hid'); $('app').style.display = 'flex';
+  $('usuario').textContent = (session.user.user_metadata && session.user.user_metadata.nome) || session.user.email;
+  try{ const { data: p } = await sb.from('perfis').select('papel').eq('user_id', session.user.id).maybeSingle(); if(p && p.papel === 'admin') $('lnkSst').style.display = ''; }catch(e){}
+  await carregar();
+}
+function erroLogin(m){ const e = $('lgErro'); e.textContent = m; e.classList.remove('hid'); }
+async function entrar(){
+  $('lgErro').classList.add('hid'); const email = $('lgEmail').value.trim(), password = $('lgSenha').value;
+  if(!email || !password) return erroLogin('Informe e-mail e senha.');
+  $('lgBtn').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  $('lgBtn').disabled = false;
+  if(error) return erroLogin('E-mail ou senha incorretos.');
+  await iniciar();
+}
+$('lgBtn').onclick = entrar; $('lgSenha').addEventListener('keydown', e => { if(e.key === 'Enter') entrar(); });
+$('btnSair').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+Object.assign(window, { vai, abrirEditar, abrirInativar, abrirAso, readmitir, dossie, fichaPdf, certVer, certBaixar, abrirArquivo, docTg, irColab, irInativos, renderColab, renderPend, renderDocs, renderPainel });
+iniciar();
+
+</script></body></html>
