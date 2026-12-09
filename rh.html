@@ -449,6 +449,22 @@
   button:disabled{opacity:.5;cursor:not-allowed}
   .p h3 .btn{margin-left:8px}
   .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+  .card-fix{display:flex;flex-direction:column}
+  .scroll5{max-height:224px;overflow-y:auto;overflow-x:hidden;border:1px solid var(--border);border-radius:8px}
+  .scroll5 table{border-collapse:separate;border-spacing:0}
+  .scroll5 thead th{position:sticky;top:0;z-index:2;background:#f8fafc;box-shadow:0 1px 0 var(--border)}
+  .scroll5 td{padding:7px 10px}
+  .scroll5::-webkit-scrollbar{width:8px}.scroll5::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:6px}
+  #barsDocs .bar{margin:12px 0}
+  .scroll5 table{table-layout:fixed;width:100%}
+  .scroll5 td:first-child,.scroll5 th:first-child{width:36%}
+  .scroll5 td{white-space:nowrap}
+  .scroll5 th{white-space:nowrap;padding-left:8px;padding-right:8px}
+  .scroll5 td{padding-left:8px;padding-right:8px}
+  .scroll5 td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scroll5 td{height:38px;box-sizing:border-box}
+
 </style></head><body>
 <div id="login">
  <div class="lg">
@@ -468,7 +484,7 @@
   <div class="nv on" data-v="geral">▦ Painel Executivo</div>
   <div class="sec">Gestão de Pessoas</div>
   <div class="nv" data-v="colab">👥 Colaboradores <em id="emColab">–</em></div>
-  <div class="nv" data-v="pend">⚠ Pendências & Prazos <em class="alert" id="emPend">–</em></div>
+  <div class="nv" data-v="pend">⚠ Pendências & SLA <em class="alert" id="emPend">–</em></div>
   <div class="nv" data-v="mov">⇄ Admissões e Saídas</div>
   <div class="sec">Auditoria & Dossiês</div>
   <div class="nv" data-v="docs">🗂 Fichas e Certificados</div>
@@ -488,11 +504,11 @@
    <div class="top-actions"><select class="global-filter" id="filtroGlobal"></select>
     <button class="btn" id="btnExpResumo">⬇ Exportar resumo (CSV)</button><button class="btn pri" data-novo>+ Novo Colaborador</button></div></div>
   <div class="kpis" id="kpis"></div>
-  <div class="grid g2">
-   <div class="p"><h3>Matriz por Contrato / Posto <span>ordenado por exposição de risco</span></h3>
-    <table><thead><tr><th>CONTRATO / UNIDADE</th><th>EFETIVO</th><th>APTIDÃO</th><th>PENDÊNCIAS</th><th>STATUS</th></tr></thead><tbody id="tbMatriz"></tbody></table></div>
-   <div class="p"><h3>Conformidade por Documento <span>colaboradores ativos</span></h3><div id="barsDocs"></div>
-    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);color:var(--muted);font-size:11px;display:flex;gap:14px;flex-wrap:wrap">
+  <div class="grid g2" style="align-items:stretch">
+   <div class="p card-fix"><h3>Matriz por Contrato / Posto <span id="matrizInfo">ordenado por exposição de risco</span></h3>
+    <div class="scroll5"><table class="tb-fix"><thead><tr><th>CONTRATO / UNIDADE</th><th>EFETIVO</th><th>APTIDÃO</th><th>PENDÊNCIAS</th><th>STATUS</th></tr></thead><tbody id="tbMatriz"></tbody></table></div></div>
+   <div class="p card-fix"><h3>Conformidade por Documento <span>colaboradores ativos</span></h3><div id="barsDocs"></div>
+    <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--border);color:var(--muted);font-size:11px;display:flex;gap:14px;flex-wrap:wrap">
      <span><span class="dot" style="background:var(--emerald)"></span>Em dia / Assinado</span><span><span class="dot" style="background:var(--warn)"></span>Vence em até 30 dias / Pendente</span><span><span class="dot" style="background:var(--err)"></span>Vencido</span></div></div>
   </div>
   <div class="grid g2-eq" style="margin-top:14px">
@@ -514,10 +530,11 @@
  </section>
 
  <section id="v-pend" class="hid">
-  <div class="top"><div class="top-title"><h1>Pendências & Prazos</h1><p>Quem precisa regularizar cada documento. ASO é alçada do RH; EPI, OS e NR-06 são cobrados pelo SST/líder.</p></div>
-   <div class="top-actions"><button class="btn" id="btnExpPend">⬇ Exportar lista (CSV)</button></div></div>
-  <div class="tabs" id="tabsPend"><button class="on" data-d="">Todas</button><button data-d="aso">ASO</button><button data-d="epi">Ficha de EPI</button><button data-d="os">OS</button><button data-d="nr06">NR-06</button></div>
-  <div class="p"><table><thead><tr><th>COLABORADOR</th><th>CONTRATO / FUNÇÃO</th><th>PENDÊNCIA</th><th>PRAZO</th><th>ALÇADA</th><th></th></tr></thead><tbody id="tbPend"></tbody></table><div id="maisPend" style="text-align:center;margin-top:10px"></div></div>
+  <div class="top"><div class="top-title"><h1>Pendências & SLA de Regularização</h1><p>Monitoramento compartilhado entre RH (agendamento) e SST/Liderança (execução em campo)</p></div>
+   <div class="top-actions"><button class="btn" id="btnExpPend">⬇ Exportar Lista por Contrato</button></div></div>
+  <div class="tabs" id="tabsPend"><button class="on" data-d="" id="tpAll">Todas</button><button data-d="aso" id="tpAso">ASO Crítico</button><button data-d="epi" id="tpEpi">Ficha de EPI</button><button data-d="os" id="tpOs">Ordem de Serviço</button><button data-d="nr06" id="tpNr">NR-06</button></div>
+  <div class="banner"><strong>Regra de Governança:</strong> Pendências de <b>ASO</b> são de responsabilidade do RH (clínica). Pendências de <b>EPI, OS e NR-06</b> são cobradas pelo Técnico de Segurança e pelo Encarregado do posto.</div>
+  <div class="p"><table><thead><tr><th>COLABORADOR</th><th>CONTRATO</th><th>ADMISSÃO</th><th>DOCUMENTOS PENDENTES</th><th>SLA / PRAZO</th><th>RESPONSÁVEL</th></tr></thead><tbody id="tbPend"></tbody></table><div id="maisPend" style="text-align:center;margin-top:10px"></div></div>
  </section>
 
  <section id="v-mov" class="hid">
@@ -750,7 +767,8 @@ function renderPainel(){
     const ap = arr.filter(x => x.s.apto).length, pc = arr.length ? ap * 100 / arr.length : 0;
     return { l, n: arr.length, pc, asoBad: arr.filter(x => x.s.st.aso.k === 'bad').length, pend: arr.filter(x => x.s.pend > 0).length };
   }).sort((a, b) => a.pc - b.pc);
-  $('tbMatriz').innerHTML = linhas.map(x => `<tr><td><b>${esc(x.l)}</b></td><td>${x.n}</td><td><b>${x.pc.toFixed(0)}%</b></td>
+  $('matrizInfo').textContent = `${linhas.length} posto(s) · ordenado por exposição de risco`;
+  $('tbMatriz').innerHTML = linhas.map(x => `<tr><td title="${esc(x.l)}"><b>${esc(x.l)}</b></td><td>${x.n}</td><td><b>${x.pc.toFixed(0)}%</b></td>
     <td>${x.asoBad ? `<span class="ch vc">${x.asoBad} ASO venc.</span>` : ''}<span class="ch pe">${x.pend} pend.</span></td>
     <td>${x.pc >= 85 ? '<span class="ch ok">Regular</span>' : x.pc >= 70 ? '<span class="ch pe">Atenção</span>' : '<span class="ch vc">Crítico</span>'}</td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">Sem dados.</td></tr>';
 
@@ -838,26 +856,36 @@ async function readmitir(id){
 
 /* ---------- PENDÊNCIAS ---------- */
 let pendDoc = '', limitePend = 150;
+const SLA_DIAS = 5, JANELA_NOVO = 30;
 function listaPend(){
   const out = [];
-  COLABS.filter(ehAtivo).forEach(c => { const s = situacao(c);
-    DOCS.forEach(d => { const st = s.st[d.key];
-      if(st.k === 'oc' || st.k === 'ok') return;
-      if(pendDoc && pendDoc !== d.key) return;
-      out.push({ c, d, st, alcada: d.key === 'aso' ? 'RH' : 'SST' }); }); });
-  const peso = x => x.st.k === 'bad' ? 0 : x.st.k === 'warn' ? 1 : 2;
-  return out.sort((a, b) => peso(a) - peso(b) || (a.st.dias ?? 9999) - (b.st.dias ?? 9999));
+  COLABS.filter(ehAtivo).forEach(c => {
+    const s = situacao(c), pend = DOCS.filter(d => ['bad', 'warn', 'nodate'].includes(s.st[d.key].k));
+    if(!pend.length) return;
+    const dAdm = c.admissao_data ? -diffDias(c.admissao_data) : null, novo = dAdm !== null && dAdm >= 0 && dAdm <= JANELA_NOVO;
+    const temAso = pend.some(d => d.key === 'aso'), temCampo = pend.some(d => d.key !== 'aso');
+    const resp = temAso && temCampo ? 'RH + SST' : temAso ? 'RH Ocupacional' : novo ? 'Encarregado Campo' : 'Técnico SST';
+    // prazo: o mais urgente entre vencidos e a vencer; sem data, conta o SLA desde a admissão
+    const comDias = pend.map(d => ({ d, st: s.st[d.key] })).filter(x => x.st.dias !== null).sort((a, b) => a.st.dias - b.st.dias)[0];
+    let prazo, urg = 2;
+    if(comDias && comDias.st.k === 'bad'){ prazo = `Vencido há ${Math.abs(comDias.st.dias)} dia(s)`; urg = 0; }
+    else if(novo && dAdm !== null){ prazo = `Admitido há ${dAdm} dia(s) (SLA: ${SLA_DIAS}d)${dAdm > SLA_DIAS ? ' — estourado' : ''}`; urg = dAdm > SLA_DIAS ? 0 : 1; }
+    else if(comDias){ prazo = `Vence em ${comDias.st.dias} dia(s)`; urg = 1; }
+    else { prazo = dAdm !== null ? `Admitido há ${dAdm} dia(s)` : 'Sem data'; }
+    out.push({ c, pend, s, resp, prazo, urg, ord: comDias ? comDias.st.dias : (novo ? -dAdm : 9999) });
+  });
+  return out.sort((a, b) => a.urg - b.urg || a.ord - b.ord);
 }
 function renderPend(){
-  const L = listaPend(), m = L.slice(0, limitePend);
-  $('tbPend').innerHTML = m.map(x => { const prazo = x.st.k === 'bad' ? `Vencido há ${Math.abs(x.st.dias)} dia(s)` : x.st.k === 'warn' ? `Vence em ${x.st.dias} dia(s)` : (x.c.admissao_data ? 'Admitido em ' + dBR(x.c.admissao_data) : 'Sem data');
-    return `<tr><td><b>${esc(x.c.nome)}</b></td><td>${esc(x.c.local || '—')}<small>${esc(x.c.funcao || '—')}</small></td>
-    <td><span class="ch ${x.st.k === 'bad' ? 'vc' : 'pe'}">${x.d.label}${x.st.k === 'bad' ? ' vencido' : x.st.k === 'warn' ? ' a vencer' : ' pendente'}</span></td>
-    <td style="font-weight:600;color:${x.st.k === 'bad' ? 'var(--err)' : 'var(--text)'}">${prazo}</td>
-    <td><span class="ch ${x.alcada === 'RH' ? 'rh-tag' : 'sst-tag'}">Alçada ${x.alcada}</span></td>
-    <td>${x.alcada === 'RH' ? `<button class="btn sm pri" onclick="abrirAso('${x.c.id}')">Anexar ASO</button>` : `<button class="btn sm" onclick="dossie('${x.c.id}')">Dossiê</button>`}</td></tr>`; }).join('')
-    || '<tr><td colspan="6" style="color:var(--muted)">Nenhuma pendência. 🎉</td></tr>';
-  $('maisPend').innerHTML = L.length > limitePend ? `<button class="btn sm" onclick="limitePend+=150;renderPend()">Mostrar mais (${L.length - limitePend})</button>` : `<span style="color:var(--muted);font-size:12px">${L.length} pendência(s)</span>`;
+  const todas = listaPend(), ct = k => todas.filter(x => x.pend.some(d => d.key === k)).length;
+  const asoCrit = todas.filter(x => ['bad', 'warn'].includes(x.s.st.aso.k)).length;
+  $('tpAll').textContent = `Todas (${todas.length})`; $('tpAso').textContent = `ASO Crítico (${asoCrit})`; $('tpEpi').textContent = `Ficha de EPI (${ct('epi')})`; $('tpOs').textContent = `Ordem de Serviço (${ct('os')})`; $('tpNr').textContent = `NR-06 (${ct('nr06')})`;
+  const L = todas.filter(x => !pendDoc || (pendDoc === 'aso' ? ['bad', 'warn'].includes(x.s.st.aso.k) : x.pend.some(d => d.key === pendDoc))), m = L.slice(0, limitePend);
+  $('tbPend').innerHTML = m.map(x => `<tr style="cursor:pointer" onclick="dossie('${x.c.id}')"><td><b>${esc(x.c.nome)}</b><small>${esc(x.c.funcao || '—')}</small></td><td>${esc(x.c.local || '—')}</td><td>${dBR(x.c.admissao_data)}</td>
+    <td>${x.pend.map(d => { const st = x.s.st[d.key]; return `<span class="ch ${st.k === 'bad' ? 'vc' : 'pe'}">${d.key === 'aso' ? (st.k === 'bad' ? 'ASO vencido' : st.k === 'warn' ? 'ASO a vencer' : 'ASO') : d.key === 'epi' ? 'Ficha de EPI' : d.label}</span>`; }).join('')}</td>
+    <td style="font-weight:${x.urg === 0 ? 700 : 400};color:${x.urg === 0 ? 'var(--err)' : 'var(--text)'}">${esc(x.prazo)}</td>
+    <td><span class="ch na">${x.resp}</span></td></tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">Nenhuma pendência. 🎉</td></tr>';
+  $('maisPend').innerHTML = L.length > limitePend ? `<button class="btn sm" onclick="limitePend+=150;renderPend()">Mostrar mais (${L.length - limitePend})</button>` : `<span style="color:var(--muted);font-size:12px">${L.length} colaborador(es) com pendência · clique na linha para abrir o dossiê</span>`;
 }
 document.querySelectorAll('#tabsPend button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabsPend button').forEach(x => x.classList.remove('on')); b.classList.add('on'); pendDoc = b.dataset.d; limitePend = 150; renderPend(); });
 
@@ -1619,8 +1647,9 @@ function baixarCsv(nome, linhas){
 }
 $('btnExpResumo').onclick = () => baixarCsv('resumo_rh.csv', [['Colaborador', 'CPF', 'Função', 'Contrato', 'Admissão', 'ASO', 'OS', 'EPI', 'NR-06', 'Situação']].concat(
   COLABS.filter(ehAtivo).map(c => { const s = situacao(c); return [c.nome, c.cpf, c.funcao, c.local, dBR(c.admissao_data), ...DOCS.map(d => s.st[d.key].t), s.apto ? 'Apto' : 'Com pendência']; })));
-$('btnExpPend').onclick = () => baixarCsv('pendencias_rh.csv', [['Colaborador', 'Contrato', 'Função', 'Documento', 'Situação', 'Alçada']].concat(
-  listaPend().map(x => [x.c.nome, x.c.local, x.c.funcao, x.d.label, x.st.k === 'bad' ? 'Vencido' : x.st.k === 'warn' ? 'A vencer' : 'Pendente', x.alcada])));
+$('btnExpPend').onclick = () => baixarCsv('pendencias_por_contrato.csv', [['Contrato', 'Colaborador', 'Função', 'Admissão', 'Documentos pendentes', 'SLA / Prazo', 'Responsável']].concat(
+  listaPend().sort((a, b) => String(a.c.local || '').localeCompare(String(b.c.local || ''), 'pt-BR') || a.urg - b.urg)
+    .map(x => [x.c.local, x.c.nome, x.c.funcao, dBR(x.c.admissao_data), x.pend.map(d => d.label).join(' + '), x.prazo, x.resp])));
 
 /* ---------- render geral e login ---------- */
 function renderTudo(){ renderPainel(); renderColab(); renderPend(); renderMov(); renderDocs(); }
